@@ -84,6 +84,11 @@
       morphdom(mountEl, next, {
         onBeforeElUpdated: function (from, to) {
           if (from.isEqualNode(to)) return false;
+          // data-dc-keep：內容由頁面自己的程式管理（例如成果冊預覽），重繪時保留裡面的東西
+          if (from.hasAttribute && from.hasAttribute('data-dc-keep')) {
+            Array.prototype.slice.call(to.attributes).forEach(function (a) { if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value); });
+            return false;
+          }
           if (from.tagName === 'INPUT' && from.type === 'file') {
             // 檔案欄位不能重設，只同步屬性（事件代號會隨每次重繪改變）
             Array.prototype.slice.call(from.attributes).forEach(function (a) { if (!to.hasAttribute(a.name)) from.removeAttribute(a.name); });
@@ -93,6 +98,7 @@
           return true;
         }
       });
+      if (comp.componentDidUpdate) comp.componentDidUpdate();
     }
     comp.__schedule = function () { if (!pending) { pending = true; Promise.resolve().then(render); } };
 
