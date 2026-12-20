@@ -149,13 +149,87 @@
         <div class="step-body" id="body-2">
           <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span></h2></div>
           <p class="sub" style="margin: 0">{{stepHint}}</p>
-          <div class="fields">
-            <label class="field"><span>活動日期<span class="req">*</span></span><input type="date" value="{{f.date}}" onChange="{{on.date}}"></label>
-            <label class="field"><span>開始時間<span class="req">*</span></span><input type="time" value="{{f.start}}" onChange="{{on.start}}"></label>
-            <label class="field"><span>結束時間<span class="req">*</span></span><input type="time" value="{{f.end}}" onChange="{{on.end}}"></label>
-            <label class="field"><span>活動地點<span class="req">*</span></span><input type="text" value="{{f.place}}" onChange="{{on.place}}" placeholder="例：三連堂"></label>
-          </div>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+            <legend class="field" style="padding: 0; margin-bottom: 10px"><span>活動時間<span class="req">*</span></span></legend>
+            <div class="choice" role="group" aria-label="活動時間的寫法">
+              <sc-for list="{{tv.modes}}" as="m" hint-placeholder-count="3">
+                <button type="button" class="tag {{m.cls}}" onClick="{{m.pick}}" aria-pressed="{{m.on}}" title="{{m.hint}}">{{m.label}}</button>
+              </sc-for>
+            </div>
+          </fieldset>
+          <sc-if value="{{tv.isSingle}}" hint-placeholder-val="{{true}}">
+            <div class="fields">
+              <label class="field"><span>活動日期<span class="req">*</span></span><input type="date" value="{{f.date}}" onChange="{{on.date}}"></label>
+              <label class="field"><span>開始時間<span class="req">*</span></span><input type="time" value="{{f.start}}" onChange="{{on.start}}"></label>
+              <label class="field"><span>結束時間<span class="req">*</span></span><input type="time" value="{{f.end}}" onChange="{{on.end}}"></label>
+            </div>
+          </sc-if>
+          <sc-if value="{{tv.isRange}}" hint-placeholder-val="{{false}}">
+            <div class="choice" role="group" aria-label="每天的時間">
+              <sc-for list="{{tv.kinds}}" as="k" hint-placeholder-count="2">
+                <button type="button" class="tag {{k.cls}}" onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="min-height: 36px; font-size: 13px">{{k.label}}</button>
+              </sc-for>
+            </div>
+            <div class="fields">
+              <label class="field"><span>開始日期<span class="req">*</span></span><input type="date" value="{{f.date}}" onChange="{{on.date}}"></label>
+              <label class="field"><span>結束日期<span class="req">*</span></span><input type="date" value="{{f.endDate}}" min="{{f.date}}" onChange="{{on.endDate}}"></label>
+              <label class="field"><span>{{tv.startLabel}}<span class="req">*</span></span><input type="time" value="{{f.start}}" onChange="{{on.start}}"></label>
+              <label class="field"><span>{{tv.endLabel}}<span class="req">*</span></span><input type="time" value="{{f.end}}" onChange="{{on.end}}"></label>
+            </div>
+            <sc-if value="{{tv.hasDays}}" hint-placeholder-val="{{false}}"><p class="sub" style="margin: 0">共 {{tv.days}} 天</p></sc-if>
+            <sc-if value="{{tv.rangeBad}}" hint-placeholder-val="{{false}}"><p class="sub" style="margin: 0; color: var(--late)">結束日期比開始日期早，請再確認</p></sc-if>
+          </sc-if>
+          <sc-if value="{{tv.isMulti}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-radius: var(--r-md); background: var(--blk2); padding: 10px">
+              <sc-for list="{{tv.timeRows}}" as="r" hint-placeholder-count="2">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                  <span style="font-family: Jost, sans-serif; color: var(--muted); width: 22px; text-align: center">{{r.idx}}</span>
+                  <input type="date" aria-label="第 {{r.idx}} 個時段的日期" value="{{r.date}}" onChange="{{r.on.date}}" style="flex: 1 1 150px; min-width: 0; background: var(--blk); min-height: 42px">
+                  <input type="time" aria-label="開始時間" value="{{r.start}}" onChange="{{r.on.start}}" style="flex: 1 1 100px; min-width: 0; background: var(--blk); min-height: 42px">
+                  <span style="color: var(--muted)">至</span>
+                  <input type="time" aria-label="結束時間" value="{{r.end}}" onChange="{{r.on.end}}" style="flex: 1 1 100px; min-width: 0; background: var(--blk); min-height: 42px">
+                  <sc-if value="{{r.canRemove}}" hint-placeholder-val="{{true}}">
+                    <button type="button" class="x" onClick="{{r.remove}}" aria-label="刪除這個時段"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+                  </sc-if>
+                  <sc-if value="{{r.bad}}" hint-placeholder-val="{{false}}"><span style="flex-basis: 100%; padding-left: 30px; font-size: 12.5px; color: var(--late)">結束時間要晚於開始時間</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <button type="button" class="btn ghost add-row" onClick="{{tv.addTime}}"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>新增時段（日期自動接下一天）</button>
+          </sc-if>
           <p class="note">企劃書會寫成：<b>{{pv.time.t}}</b></p>
+          <div class="field">
+            <label for="place-input"><span>活動地點<span class="req">*</span></span></label>
+            <span class="help">可直接輸入，也可以從學校場地系統的清單點選；多個場地會用「、」隔開。</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+              <input id="place-input" type="text" value="{{f.place}}" onChange="{{on.place}}" placeholder="例：三連堂" style="flex: 1 1 220px; min-width: 0">
+              <button type="button" class="btn" onClick="{{pk.toggle}}" aria-expanded="{{pk.open}}" aria-controls="place-list"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{pk.btn}}</button>
+            </div>
+          </div>
+          <sc-if value="{{pk.open}}" hint-placeholder-val="{{false}}">
+            <div id="place-list" style="display: flex; flex-direction: column; gap: 10px; border-radius: var(--r-md); background: var(--blk2); padding: 12px">
+              <div style="display: flex; gap: 8px; align-items: center">
+                <input type="search" aria-label="搜尋場地" value="{{pk.q}}" onChange="{{pk.onQ}}" placeholder="搜尋，例：G棟、會議室、三連堂" style="flex: 1 1 auto; min-width: 0; background: var(--blk); min-height: 42px">
+                <sc-if value="{{pk.hasQ}}" hint-placeholder-val="{{false}}"><button type="button" class="btn icon" onClick="{{pk.clearQ}}">清除</button></sc-if>
+              </div>
+              <div style="max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px">
+                <sc-for list="{{pk.groups}}" as="g" hint-placeholder-count="2">
+                  <sc-if value="{{g.has}}" hint-placeholder-val="{{true}}">
+                    <div style="display: flex; flex-direction: column; gap: 8px">
+                      <div style="font-size: 12px; letter-spacing: .1em; color: var(--muted)">{{g.unit}}</div>
+                      <div class="choice">
+                        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="6">
+                          <button type="button" class="tag {{it.cls}}" onClick="{{it.pick}}" aria-pressed="{{it.on}}" style="{{it.bg}} min-height: 36px; font-size: 13.5px; text-align: left; line-height: 1.35">{{it.name}}<sc-if value="{{it.hasMeta}}" hint-placeholder-val="{{false}}"><span style="display: block; font-size: 11px; opacity: .72; font-weight: 400">{{it.meta}}</span></sc-if></button>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </sc-for>
+                <sc-if value="{{pk.none}}" hint-placeholder-val="{{false}}"><p class="sub" style="margin: 0">清單裡沒有符合的場地，可以直接在上面的欄位輸入。</p></sc-if>
+              </div>
+              <p class="sub" style="margin: 0; font-size: 12px">清單來自學校總務系統「場地租借」（{{pk.updated}} 更新）。選了場地仍要到場地系統借用。</p>
+            </div>
+          </sc-if>
           <div class="fields">
             <label class="field">活動對象<input type="text" value="{{f.target}}" onChange="{{on.target}}" placeholder="例：全校學生"></label>
             <label class="field"><span>工作人員人數<span class="req">*</span></span><input type="number" min="0" value="{{f.staffCount}}" onChange="{{on.staffCount}}"></label>
@@ -430,7 +504,7 @@
                 <div>指導單位：<span style="color: {{pv.guide.c}}">{{pv.guide.t}}</span></div>
                 <div>主辦單位：<span style="color: {{pv.org.c}}">{{pv.org.t}}</span></div>
                 <div>協辦單位：<span style="color: {{pv.coOrg.c}}">{{pv.coOrg.t}}</span></div>
-                <div>活動時間：<span style="color: {{pv.time.c}}">{{pv.time.t}}</span></div>
+                <div>活動時間：<span style="color: {{pv.timeCover.c}}">{{pv.timeCover.t}}</span></div>
                 <div>活動地點：<span style="color: {{pv.place.c}}">{{pv.place.t}}</span></div>
                 <div style="display: flex; align-items: center; gap: 0.3em">指導老師簽章：<sc-if value="{{hasAdvisorSign}}" hint-placeholder-val="{{false}}"><img src="{{iv.advisorSign}}" alt="指導老師簽名" style="height: 1.9em; max-width: 9em; object-fit: contain"></sc-if></div>
               </div>
@@ -581,6 +655,8 @@
 <script src="js/vendor/html2canvas.min.js"></script>
 <script src="js/vendor/jspdf.umd.min.js"></script>
 <script src="js/vendor/morphdom.js"></script>
+<script src="js/timefmt.js"></script>
+<script src="js/places.js"></script>
 <script src="js/fill-docx.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/template-b64.js"></script>

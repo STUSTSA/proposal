@@ -18,9 +18,12 @@ class Component extends DCLogic {
       dl: null,
       job: null,
       f: { year: '115', term: '第一學期', org: '', coOrg: '', type: '', name: '', leader: '', phone: '', advisor: '', guide: '學務處課外活動組',
-        date: '', start: '', end: '', place: '', target: '', staffCount: '', participants: '', fee: '無收費', feeNote: '',
+        timeMode: 'single', rangeKind: 'daily', date: '', endDate: '', start: '', end: '', place: '', target: '', staffCount: '', participants: '', fee: '無收費', feeNote: '',
         purpose: '', method: '', benefit: '', extraNotes: '', checkNote: '', fileName: '' },
       staff: roles.map(function (t) { return { title: t, name: '', sid: '', job: '', note: t === '總召' ? '主要聯繫人' : '' }; }),
+      times: [{ date: '', start: '', end: '' }, { date: '', start: '', end: '' }],
+      placeOpen: false,
+      placeQ: '',
       flow: [{ date: '', time: '', content: '', place: '', note: '' }],
       budget: [{ item: '', price: '', qty: '', unit: '', source: '學輔支應', note: '' }],
       checks: [null, null, null, null, null, null, null, null],
@@ -84,7 +87,11 @@ class Component extends DCLogic {
 
   payload() {
     var s = this.state;
-    return { f: s.f, staff: s.staff, flow: s.flow, budget: s.budget, checks: s.checks, images: s.imgs };
+    var PT = window.ProposalTime, f = Object.assign({}, s.f);
+    var times = PT.mode(f) === 'multi' ? PT.sessions(f, s.times) : [];
+    // 多個時段時，date/start/end 仍放第一個時段，舊版或其他工具（成果冊）讀得到
+    if (times.length) { f.date = times[0].date; f.start = times[0].start; f.end = times[0].end; }
+    return { f: f, times: times, staff: s.staff, flow: s.flow, budget: s.budget, checks: s.checks, images: s.imgs };
   }
 
   libsReady() {
@@ -283,12 +290,14 @@ class Component extends DCLogic {
       Object.keys(f).forEach(function (k) { if (f[k] == null) f[k] = ''; });
       var str = function (x) { return x == null ? '' : String(x); };
       var staff = (d.staff || []).map(function (r) { return { title: str(r.title), name: str(r.name), sid: str(r.sid), job: str(r.job), note: str(r.note) }; });
+      var times = (d.times || []).map(function (r) { return { date: str(r.date), start: str(r.start), end: str(r.end) }; });
+      while (times.length < 2) times.push({ date: '', start: '', end: '' });
       var flow = (d.flow || []).map(function (r) { return { date: str(r.date), time: str(r.time), content: str(r.content), place: str(r.place), note: str(r.note) }; });
       var budget = (d.budget || []).map(function (r) { return { item: str(r.item), price: str(r.price), qty: str(r.qty), unit: str(r.unit), source: r.source === '學輔支應' ? '學輔支應' : '社團自籌', note: str(r.note) }; });
       var checks = []; for (var i = 0; i < 8; i++) checks.push((d.checks || [])[i] || null);
       var di = d.images || {}, okImg = function (x) { return x && typeof x.src === 'string' && /^data:image\/(png|jpeg);base64,/.test(x.src) ? { src: x.src, w: Number(x.w) || 1, h: Number(x.h) || 1, name: str(x.name) } : null; };
       var imgs = { cover: okImg(di.cover), leaderSign: okImg(di.leaderSign), advisorSign: okImg(di.advisorSign) };
-      self.setState({ f: f, staff: staff.length ? staff : b.staff, flow: flow.length ? flow : b.flow, budget: budget.length ? budget : b.budget, checks: checks, imgs: imgs, step: 1 });
+      self.setState({ f: f, times: times, staff: staff.length ? staff : b.staff, flow: flow.length ? flow : b.flow, budget: budget.length ? budget : b.budget, checks: checks, imgs: imgs, step: 1 });
       self.say('已讀取「' + file.name + '」，內容已帶回各步驟');
     }).catch(function (e) {
       self.say('讀不到這個檔案的內容：' + ((e && e.message) || e) + '（請用本工具匯出的 .docx）');
@@ -343,7 +352,7 @@ class Component extends DCLogic {
   stepDone(n) {
     var s = this.state, f = s.f;
     if (n === 1) return !!(f.org && f.type && f.name && f.leader && f.phone && f.advisor);
-    if (n === 2) return !!(f.date && f.start && f.end && f.place && f.staffCount && f.participants);
+    if (n === 2) return !!(window.ProposalTime.ok(f, s.times) && f.place && f.staffCount && f.participants);
     if (n === 3) return !!(f.purpose && f.method && f.benefit);
     if (n === 4) return s.staff.some(function (r) { return r.title === '總召' && r.name; });
     if (n === 5) return s.flow.some(function (r) { return r.content; });
@@ -356,6 +365,89 @@ class Component extends DCLogic {
   idxRange(arr) {
     if (!arr.length) return '無';
     return '項次' + arr.join('、');
+  }
+
+  // ---- 活動時間：單日／連續多天／多個時段 ----
+  timeVals() {
+    var self = this, s = this.state, f = s.f, PT = window.ProposalTime, m = PT.mode(f);
+    var setMode = function (k) {
+      var nf = Object.assign({}, self.state.f, { timeMode: k }), times = self.state.times.slice();
+      var firstT = PT.sessions({ timeMode: 'multi' }, times)[0];
+      if (k === 'multi' && !times.some(function (r) { return r.date || r.start || r.end; })) {
+        times = [{ date: f.date, start: f.start, end: f.end }, { date: '', start: f.start, end: f.end }];
+        if (m === 'range' && f.endDate) times[1].date = f.endDate;
+      }
+      if (k !== 'multi' && m === 'multi' && firstT && !f.date) { nf.date = firstT.date; nf.start = firstT.start; nf.end = firstT.end; }
+      self.setState({ f: nf, times: times });
+    };
+    var modes = [['single', '單日', '一天內'], ['range', '連續多天', '例：一週的展覽、營隊'], ['multi', '多個時段', '日期不連續或每天時間不同']].map(function (d) {
+      var on = m === d[0];
+      return { key: d[0], label: d[1], hint: d[2], cls: on ? 'is-on' : '', on: on ? 'true' : 'false', pick: function () { setMode(d[0]); } };
+    });
+    var kind = f.rangeKind === 'through' ? 'through' : 'daily';
+    var kinds = [['daily', '每天同一時段'], ['through', '連續進行（跨夜）']].map(function (d) {
+      var on = kind === d[0];
+      return { label: d[1], cls: on ? 'is-on' : '', on: on ? 'true' : 'false', pick: function () { self.setF('rangeKind', d[0]); } };
+    });
+    var days = 0, rangeBad = false;
+    if (f.date && f.endDate) {
+      days = Math.round((Date.parse(f.endDate) - Date.parse(f.date)) / 86400000) + 1;
+      rangeBad = days < 1;
+    }
+    var n = s.times.length;
+    var timeRows = this.rows('times', ['date', 'start', 'end']).map(function (r) {
+      var bad = r.start && r.end && r.end <= r.start;
+      return Object.assign(r, { canRemove: n > 1, bad: !!bad });
+    });
+    return {
+      modes: modes, kinds: kinds, isSingle: m === 'single', isRange: m === 'range', isMulti: m === 'multi',
+      isDaily: kind === 'daily', isThrough: kind === 'through',
+      startLabel: m === 'range' ? (kind === 'daily' ? '每日開始時間' : '第一天開始時間') : '開始時間',
+      endLabel: m === 'range' ? (kind === 'daily' ? '每日結束時間' : '最後一天結束時間') : '結束時間',
+      days: days > 0 ? days : 0, hasDays: days > 0, rangeBad: rangeBad,
+      timeRows: timeRows, timeCount: s.times.filter(function (r) { return r.date; }).length,
+      addTime: function () {
+        var t = self.state.times, last = t[t.length - 1] || {}, d = '';
+        if (last.date) { var x = new Date(last.date + 'T00:00:00'); x.setDate(x.getDate() + 1); d = x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
+        self.addRow('times', { date: d, start: last.start || '', end: last.end || '' });
+      }
+    };
+  }
+
+  // ---- 活動地點：學校場地系統清單（js/places.js） ----
+  placeVals() {
+    var self = this, s = this.state, f = s.f, data = window.STUST_PLACES || { groups: [] };
+    var split = function (v) { return String(v || '').split(/[、,，]/).map(function (x) { return x.trim(); }).filter(Boolean); };
+    var picked = split(f.place);
+    var q = (s.placeQ || '').trim().toLowerCase().replace(/\s+/g, '');
+    var total = 0;
+    var groups = data.groups.map(function (g) {
+      var items = g.items.filter(function (it) {
+        if (!q) return true;
+        // 「G201」這類教室代號也要能用「G棟」搜到
+        var bld = (it.name.match(/^([A-Z])\d/) || [])[1];
+        return (it.name + (it.note || '') + g.unit + (bld ? bld + '棟' : '')).toLowerCase().replace(/\s+/g, '').indexOf(q) >= 0;
+      }).map(function (it) {
+        var on = picked.indexOf(it.name) >= 0;
+        var meta = [it.cap ? it.cap + ' 人' : '', it.note || ''].filter(Boolean).join('・');
+        return { name: it.name, meta: meta, hasMeta: !!meta, on: on ? 'true' : 'false', cls: on ? 'is-on' : '', bg: on ? '' : 'background: var(--blk);',
+          pick: function () {
+            var cur = split(self.state.f.place), i = cur.indexOf(it.name);
+            if (i >= 0) cur.splice(i, 1); else cur.push(it.name);
+            self.setF('place', cur.join('、'));
+          } };
+      });
+      total += items.length;
+      return { unit: g.unit, items: items, has: items.length > 0 };
+    });
+    return {
+      open: !!s.placeOpen, closed: !s.placeOpen, btn: s.placeOpen ? '收起場地清單' : '從學校場地選',
+      toggle: function () { self.setState({ placeOpen: !self.state.placeOpen }); },
+      q: s.placeQ || '', onQ: function (e) { self.setState({ placeQ: e.target.value }); },
+      clearQ: function () { self.setState({ placeQ: '' }); }, hasQ: !!q,
+      groups: groups, total: total, none: total === 0,
+      pickedCount: picked.length, updated: data.updated || ''
+    };
   }
 
   renderVals() {
@@ -414,10 +506,11 @@ class Component extends DCLogic {
 
     var feeYesOn = f.fee === '有收費';
 
+    var PT = window.ProposalTime;
     var missing = [];
     var need = [
       [1, f.org, '主辦單位'], [1, f.type, '活動類型'], [1, f.name, '活動名稱'], [1, f.leader, '負責人'], [1, f.phone, '負責人電話'], [1, f.advisor, '指導老師'],
-      [2, f.date, '活動日期'], [2, f.start && f.end, '活動時間'], [2, f.place, '活動地點'], [2, f.participants, '參與人數'],
+      [2, PT.ok(f, s.times), '活動日期與時間'], [2, f.place, '活動地點'], [2, f.participants, '參與人數'],
       [3, f.purpose, '活動主旨'], [3, f.method, '實施方式'], [3, f.benefit, '預期效益'],
       [4, this.stepDone(4), '總召姓名'], [5, this.stepDone(5), '活動流程'], [6, this.stepDone(6), '經費項目'], [7, this.stepDone(7), '自我檢核']
     ];
@@ -425,17 +518,17 @@ class Component extends DCLogic {
 
     var q = function (v) { return v ? v : '○○'; };
     var staffCount = Number(f.staffCount || 0), part = Number(f.participants || 0);
-    var timeStr = this.roc(f.date) + this.hm(f.start) + '至' + this.hm(f.end);
+    var timeStr = PT.text(f, s.times), timeCover = PT.text(f, s.times, { brief: true });
     var fileName = f.fileName || ((f.org || '○○') + '-「' + (f.name || '○○活動') + '」活動企劃書');
 
     var RED = '#E00000', INK = '#221F1F';
     var P = function (v, fb) { return { t: v ? v : fb, c: v ? INK : RED }; };
-    var timeOk = !!(f.date && f.start && f.end);
+    var timeOk = PT.ok(f, s.times);
     var preview = {
       year: P(f.year, '○○○'), term: f.term, org: P(f.org, '○○社'), type: P(f.type, '幹部訓練/校內展演/成果發表…'),
       name: P(f.name, '○○活動'), leader: P(f.leader, '○○'), phone: P(f.phone, '○○'),
       guide: P(f.guide, '學務處課外活動組'), coOrg: { t: f.coOrg || '無', c: INK }, advisor: P(f.advisor, '○○老師'),
-      place: P(f.place, '○○'), time: { t: timeStr, c: timeOk ? INK : RED },
+      place: P(f.place, '○○'), time: { t: timeStr, c: timeOk ? INK : RED }, timeCover: { t: timeCover, c: timeOk ? INK : RED },
       people: { t: (f.target ? '對象為' + f.target + '，' : '') + '工作人員' + q(f.staffCount) + '人，預計參與' + q(f.participants) + '人，合計' + (staffCount + part) + '人。',
         c: f.staffCount && f.participants ? INK : RED },
       fee: feeYesOn ? '有收費，' + (f.feeNote || '') + '（詳見預計收支明細表）' : '無收費。',
@@ -508,7 +601,9 @@ class Component extends DCLogic {
     });
     var iv = { cover: IM.cover ? IM.cover.src : '', leaderSign: IM.leaderSign ? IM.leaderSign.src : '', advisorSign: IM.advisorSign ? IM.advisorSign.src : '' };
     var step = s.step;
+    var tv = this.timeVals(), pk = this.placeVals();
     return {
+      tv: tv, pk: pk,
       imgSlots: imgSlots, iv: iv,
       hasCoverImg: !!IM.cover, noCoverImg: !IM.cover, hasAdvisorSign: !!IM.advisorSign, hasLeaderSign: !!IM.leaderSign, noLeaderSign: !IM.leaderSign,
       introCls: s.intro ? 'intro' : '',
@@ -547,10 +642,11 @@ class Component extends DCLogic {
       addFlow: function () { self.addRow('flow', { date: '', time: '', content: '', place: '', note: '' }); },
       addBudget: function () { self.addRow('budget', { item: '', price: '', qty: '', unit: '', source: '社團自籌', note: '' }); },
       addPrePost: function () {
-        var d = f.date ? Number(f.date.split('-')[1]) + '/' + Number(f.date.split('-')[2]) : '';
+        var fl = PT.firstLast(f, self.state.times);
+        var sd = function (x) { return x ? Number(x.split('-')[1]) + '/' + Number(x.split('-')[2]) : ''; };
         var rows = self.state.flow.filter(function (r) { return r.content || r.time; });
-        rows.unshift({ date: d, time: '', content: '場地佈置、簽到', place: f.place, note: '前置作業' });
-        rows.push({ date: d, time: '', content: '場復作業、賦歸', place: f.place, note: '場復' });
+        rows.unshift({ date: sd(fl.first), time: '', content: '場地佈置、簽到', place: f.place, note: '前置作業' });
+        rows.push({ date: sd(fl.last), time: '', content: '場復作業、賦歸', place: f.place, note: '場復' });
         self.setState({ flow: rows });
       },
       prev: function () { self.setState({ step: Math.max(0, step - 1) }); },

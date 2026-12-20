@@ -22,6 +22,8 @@
 
   function build(data, assets) {
     var f = data.f || {};
+    var PT = (typeof window !== 'undefined' && window.ProposalTime) || null;
+    var timeOk = PT ? PT.ok(f, data.times) : !!(f.date && f.start && f.end);
     var host = h('div', 'position:fixed;left:-20000px;top:0;width:' + W + 'px;pointer-events:none;');
     host.setAttribute('aria-hidden', 'true');
     document.body.appendChild(host);
@@ -88,7 +90,8 @@
         g.src = assets.graphic;
         pg.appendChild(g);
       }
-      var time = (f.date && f.start && f.end) ? v(roc(f.date) + hm(f.start) + '至' + hm(f.end)) : '<span style="color:' + RED + '">' + roc(f.date) + hm(f.start) + '至' + hm(f.end) + '</span>';
+      var tCover = PT ? PT.text(f, data.times, { brief: true }) : roc(f.date) + hm(f.start) + '至' + hm(f.end);
+      var time = timeOk ? v(tCover) : '<span style="color:' + RED + '">' + esc(tCover) + '</span>';
       var info = h('div', 'position:absolute;left:107px;top:762px;font-weight:700;font-size:' + (14 * PX) + 'px;line-height:' + (22 * PX) + 'px;');
       info.innerHTML = '<div>指導單位：' + v(f.guide || '學務處課外活動組') + '</div>' +
         '<div>主辦單位：' + v(f.org, '○○社') + '</div>' +
@@ -110,7 +113,6 @@
       return { el: h('div', 'font-size:' + S + 'px;line-height:' + SLH + 'px;padding-left:' + left + 'px;text-indent:-' + hang + 'px;', mark + html) };
     }
     var sc = Number(f.staffCount || 0), pc = Number(f.participants || 0);
-    var timeOk = f.date && f.start && f.end;
     var t = [];
     t.push(item(0, '活動主旨：', v(f.purpose, '請簡略說明辦理此活動之主要目的。')));
     t.push(item(1, '指導單位：', v(f.guide || '學務處課外活動組') + '。'));
@@ -119,7 +121,7 @@
     t.push(item(4, '指導/帶隊老師：', v(f.advisor, '○○老師') + '。'));
     var ppl = (f.target ? '對象為' + f.target + '，' : '') + '工作人員' + (f.staffCount || '○○') + '人，預計參與' + (f.participants || '○○') + '人，合計' + (sc + pc) + '人。';
     t.push(item(5, '活動對象與人數：', '<span style="color:' + (f.staffCount && f.participants ? INK : RED) + '">' + esc(ppl) + '</span>'));
-    t.push(item(6, '活動時間：', '<span style="color:' + (timeOk ? INK : RED) + '">' + roc(f.date) + hm(f.start) + '至' + hm(f.end) + '。</span>'));
+    t.push(item(6, '活動時間：', '<span style="color:' + (timeOk ? INK : RED) + '">' + esc(PT ? PT.text(f, data.times) : roc(f.date) + hm(f.start) + '至' + hm(f.end)) + '。</span>'));
     t.push(item(7, '活動地點：', v(f.place, '○○') + '。'));
     t.push(item(8, '有無收費：', esc(f.fee === '有收費' ? '有收費，' + (f.feeNote || '') + '（詳見預計收支明細表）' : '無收費。')));
     t.push(item(9, '實施方式與內容：', v(f.method, '請簡略說明活動進行方式、競賽規定、辦理內容等。')));

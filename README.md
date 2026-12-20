@@ -18,6 +18,8 @@
 ## 結構（根目錄就是網站，GitHub Pages 原樣提供，沒有打包器）
 - `index.html`：頁面與畫面樣板（`<template id="dc-tpl">`，由 `js/dc-runtime.js` 執行）
 - `css/app.css`：樣式。視覺對齊學生會數位系統（STUSTSA/council 的米黃主題：米黃底、白色大圓角色塊、深藍字、學生會黃、膠囊按鈕，Jost＋Noto Sans TC），深淺色由 `js/theme.js` 切換
+- `js/timefmt.js`：活動時間三種寫法（單日／連續多天／多個時段）的格式化與 Word 匯入解析，預覽、Word、PDF 共用
+- `js/places.js`：學校總務系統「場地租借」的場地清單快照（學校網站不給跨站讀取，所以放進 App；學校新增場地時更新這個檔）
 - `js/app.js`：步驟、欄位、預覽、匯出流程；`js/fill-docx.js` 把資料寫進學校 .docx 範本；`js/pdf.js` 排 PDF；`js/template-b64.js` 是學校範本與圖片（封面預設圖＝學生會圓章）
 - `js/vendor/`：JSZip、html2canvas、jsPDF、morphdom
 - `icons/`、`og.png`（分享預覽圖，原稿 `tools/og-src.html`）、`manifest.webmanifest`、`sw.js`（離線可用）
