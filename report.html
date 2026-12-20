@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noah 成果冊｜活動成果冊產生器</title>
+<meta name="description" content="活動辦完後照著步驟填寫，一鍵匯出南臺科技大學活動成果冊 Word 與 PDF；可從 Noah 企劃書匯入。">
+<!-- 分享預覽（貼連結到 LINE、IG、FB 時顯示）：og:image 必須是絕對網址 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="南臺科技大學學生會">
+<meta property="og:title" content="Noah 成果冊">
+<meta property="og:description" content="照著步驟填寫，一鍵匯出活動成果冊 Word 與 PDF。">
+<meta property="og:url" content="https://stustsa.github.io/proposal/report.html">
+<meta property="og:image" content="https://stustsa.github.io/proposal/og.png?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Noah 成果冊｜活動成果冊產生器">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Noah 成果冊">
+<meta name="twitter:description" content="照著步驟填寫，一鍵匯出活動成果冊 Word 與 PDF。">
+<meta name="twitter:image" content="https://stustsa.github.io/proposal/og.png?v=4">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5f0e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noah 成果冊">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=LXGW+WenKai+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/report.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<template id="dc-tpl">
+
+<div class="app {{introCls}}">
+ <div class="wrap">
+
+  <header class="hero">
+    <div class="top-l">
+      <svg class="su-logo" viewBox="23 51 541 180" role="img" aria-label="南臺科技大學學生會 STUSTSA"><path class="cls-1" d="M75,141a51.19,51.19,0,0,1,15-36.23,51.19,51.19,0,0,1,35.62-15.11A51.37,51.37,0,0,0,25.08,104.79V141A51.37,51.37,0,0,0,76.45,192.4a6.27,6.27,0,0,0,.75,0,50.76,50.76,0,0,0,24.19-6.43,52.2,52.2,0,0,0,11.46-8.68,51.2,51.2,0,0,0,15-36.24ZM68.8,90.21a3.57,3.57,0,0,1,0-.56,6.18,6.18,0,1,1,12.36,0v.22a6.18,6.18,0,0,1-12.33.34Z"/><path class="cls-2 emb-b" d="M126.32,89.65a6.78,6.78,0,0,0-.78,0A51.36,51.36,0,0,0,75,141H127.8a51.2,51.2,0,0,1-15,36.24,52.2,52.2,0,0,1-11.46,8.68,50.76,50.76,0,0,1-24.19,6.43,51.39,51.39,0,0,0,100.5-15.11V141A51.39,51.39,0,0,0,126.32,89.65ZM134,126.44a6.18,6.18,0,0,1-6.15,5.62c-.28,0-.53,0-.81-.05a6.15,6.15,0,0,1-4.87-3.71,5.67,5.67,0,0,1-.5-2.19v-.23a6.1,6.1,0,0,1,2.2-4.7,6.62,6.62,0,0,1,1.64-1,5.86,5.86,0,0,1,2.34-.47,6.16,6.16,0,0,1,6.18,6.17A3.44,3.44,0,0,1,134,126.44Z"/><path class="cls-2" d="M204.21,124.34,211,116.1c3.49,3,8.11,5.09,12.06,5.09,4.43,0,6.5-1.67,6.5-4.35,0-2.88-2.74-3.82-7-5.63l-6.37-2.68c-5.22-2.08-10.11-6.43-10.11-13.67,0-8.37,7.5-15.07,18.09-15.07a23.2,23.2,0,0,1,16.21,6.56l-6,7.51c-3.29-2.48-6.37-3.82-10.25-3.82-3.69,0-5.9,1.47-5.9,4.08,0,2.82,3.08,3.89,7.5,5.63l6.24,2.48c6.16,2.48,9.84,6.63,9.84,13.67,0,8.31-7,15.61-19,15.61A27.89,27.89,0,0,1,204.21,124.34Z"/><path class="cls-2" d="M266.65,90.64H253.19v-10h39v10H278.65v39.93h-12Z"/><path class="cls-2" d="M308,107.12V80.66h11.93V108.4c0,9.44,2.81,12.79,8.31,12.79s8.44-3.35,8.44-12.79V80.66h11.52v26.46c0,16.82-6.7,24.39-20,24.39S308,123.94,308,107.12Z"/><path class="cls-2" d="M363.8,124.34l6.84-8.24c3.48,3,8.1,5.09,12.06,5.09,4.42,0,6.5-1.67,6.5-4.35,0-2.88-2.75-3.82-7-5.63l-6.36-2.68c-5.23-2.08-10.12-6.43-10.12-13.67,0-8.37,7.5-15.07,18.09-15.07A23.2,23.2,0,0,1,400,86.35l-6,7.51c-3.28-2.48-6.36-3.82-10.25-3.82-3.68,0-5.9,1.47-5.9,4.08,0,2.82,3.09,3.89,7.51,5.63l6.23,2.48c6.16,2.48,9.85,6.63,9.85,13.67,0,8.31-7,15.61-19,15.61A27.89,27.89,0,0,1,363.8,124.34Z"/><path class="cls-2" d="M426.25,90.64H412.78v-10h39v10H438.24v39.93h-12Z"/><path class="cls-3" d="M462.9,124.34l6.83-8.24c3.48,3,8.11,5.09,12.06,5.09,4.42,0,6.5-1.67,6.5-4.35,0-2.88-2.75-3.82-7-5.63l-6.36-2.68c-5.23-2.08-10.12-6.43-10.12-13.67,0-8.37,7.51-15.07,18.09-15.07a23.22,23.22,0,0,1,16.22,6.56l-6,7.51c-3.28-2.48-6.36-3.82-10.25-3.82-3.68,0-5.89,1.47-5.89,4.08,0,2.82,3.08,3.89,7.5,5.63l6.23,2.48c6.17,2.48,9.85,6.63,9.85,13.67,0,8.31-7,15.61-19,15.61A27.87,27.87,0,0,1,462.9,124.34Z"/><path class="cls-3" d="M526.41,80.66h14.34l15.48,49.91h-12.6l-2.88-11.45H526l-2.88,11.45H510.94Zm1.88,29.21h10.18l-1.07-4.22c-1.34-5-2.61-10.92-3.95-16h-.27c-1.21,5.22-2.55,11-3.82,16Z"/><path class="cls-2" d="M226.13,151.35v3.42h15.46v24.76c0,2.64-.64,3.87-2.51,4.65s-4.51.77-8.16.77a19,19,0,0,0-1.78-4.6c2.24.13,5.06.13,5.79.09s1-.23,1-1V159.74H219.07a24.92,24.92,0,0,1,2.55,4.88l-3.47,1.14H225l-.32-.1a32.83,32.83,0,0,0,2.78-5.88l4.56,1.28c-1,1.69-1.87,3.33-2.73,4.7h3.92V170h-7.71v3h8.71v4.33h-8.71v6.48h-5.11v-6.48H212V173h8.39v-3H213v-4.24h4a29.25,29.25,0,0,0-2.23-4.79l4.15-1.23h-8.66V185H204.7V154.77h15.51v-3.42H203v-5.06h17.24v-3.47h5.92v3.47h17.15v5.06Z"/><path class="cls-2" d="M296.8,144.78v3.33H279.16v1.51h13.95v3.14h-33v-3.14h13.54v-1.51H256.45v-3.33h17.24V142.5h5.47v2.28Zm-17.64,35.7h17.37v3.65H256.77v-3.65h16.92V179h-12.5v-3.19h12.5v-1.32c-7.8.18-9.17.32-10.17.64-.18-.73-.73-2.42-1.09-3.38a10.5,10.5,0,0,0,2.37-.59,26.81,26.81,0,0,0,3.1-1.32h-6.2v-.73H257v-6.84h39.31v6.84h-5.11v-3.47H261.79V167H291v2.87h-3.24a42.32,42.32,0,0,1,5.06,3.51l-3,2.46h2.69V179H279.16Zm12.54-26.4V161H261.79v-6.89Zm-5.34,2.65h-19.6v1.59h19.6Zm-12.58,13.13c-1,.64-2,1.23-3.06,1.73l12.5-.18c-.87-.5-1.74-1-2.47-1.37l.23-.18Zm5.38,6h10.21c-.55-.5-1.28-1.09-2.05-1.68l-8.16.22Z"/><path class="cls-2" d="M323.7,171.59a48.94,48.94,0,0,0-2.73-5v18.51h-5.25V168.67a42.2,42.2,0,0,1-5,9,29.88,29.88,0,0,0-2.5-5.15c2.55-2.92,5.1-7.8,6.75-12.22h-6.16v-5.06h6.88v-5.15c-1.77.27-3.46.54-5.15.73a16.15,16.15,0,0,0-1.46-4.2,72.25,72.25,0,0,0,14.68-3.74l3.06,4.43A40.36,40.36,0,0,1,321,149v6.25h6v5.06h-6v.37c1.32,1.27,5.06,5.56,5.93,6.61Zm22.48,2V185h-5.33V174.51l-13.77,2.37-.87-5.15,14.64-2.51V142.5h5.33v25.81l4.51-.78.87,5.06Zm-11.44-6.34a41.61,41.61,0,0,0-7.25-7l3.46-3.1a39.89,39.89,0,0,1,7.48,6.61Zm1.18-12a34.09,34.09,0,0,0-6.79-6.84l3.56-3.1c2.46,1.87,5.65,4.56,7,6.56Z"/><path class="cls-2" d="M387.63,160.33c3,8.89,8.52,16,17.05,19.51a21.62,21.62,0,0,0-4,5.11c-8.26-3.88-13.55-10.53-17.1-19.33A31.4,31.4,0,0,1,366.52,185a16.16,16.16,0,0,0-4.06-4.61c10.44-4.65,14.77-12.22,16.55-20.06H363.32v-5.61h16.6c.46-4.28.41-8.43.46-12.17h5.92c0,3.74-.09,7.93-.54,12.17h17.91v5.61Z"/><path class="cls-4" d="M457.43,176.74H440V180c0,2.41-.54,3.6-2.41,4.33s-4.38.68-7.8.68a17.61,17.61,0,0,0-1.64-4.56c2.14.09,4.88.09,5.56.05s1-.14,1-.69v-3.1H416.21v-4.28h18.47v-1.32a33.69,33.69,0,0,0,5-2.65H425.06v-3.78h19.83l1.14-.28,3.06,2.78a63.39,63.39,0,0,1-8.71,5.25h17.05Zm-35.24-8.57H417v-9.34h3.42l-.82-13.55a61.85,61.85,0,0,0,9.21-2.55l2.24,3.15a45.51,45.51,0,0,1-6.25,1.73l.09,1.32h5.79v3.38H425.1l.1,1.55h5.6v2.32a29.16,29.16,0,0,0,3.19-1.73c-.86-.55-1.73-1-2.55-1.51L434,150.8c.91.46,1.87,1,2.87,1.55a17.54,17.54,0,0,0,1.78-1.91l3.56,1.05a20.41,20.41,0,0,1-2.42,2.73,21.8,21.8,0,0,1,2.78,2.1l-2.73,2.37a31.81,31.81,0,0,0-2.65-2.24,33.27,33.27,0,0,1-3.69,2.38h14.77l.18-1.6H443v-3.37h5.7l.09-1.55h-5.56v-3.38H449l.09-1.5H443V144h11.4c-.23,4.79-.59,10.58-1,14.82h3.38v9.34h-5.38v-5.42H422.19Zm3.28-9.34h7.38a26.55,26.55,0,0,0-2.05-2.1v.5h-5.42Zm14.13-8.39a23.47,23.47,0,0,0-2.37-1.92,23.07,23.07,0,0,1-3.69,2.28,21.77,21.77,0,0,0-2.83-2.42,20.62,20.62,0,0,0,3.47-1.77c-.87-.5-1.64-1-2.47-1.37l2.42-2.1c.87.41,1.83.91,2.78,1.46a14.49,14.49,0,0,0,1.64-1.82l3.56,1.05a16.59,16.59,0,0,1-2.28,2.5c.91.64,1.73,1.28,2.37,1.83Z"/><path class="cls-4" d="M510.91,178.48v5.33h-41v-5.33h17.6v-9.17H475.17v-5.24h12.35v-8h-9.44a37.22,37.22,0,0,1-4.24,6.62,42.89,42.89,0,0,0-4.87-3.24c3.55-3.83,6.52-10.12,8.07-16.32l5.6,1.23c-.64,2.19-1.36,4.33-2.14,6.43h7v-8.21h5.7v8.21h15.37V156H493.22v8h13.63v5.24H493.22v9.17Z"/><path class="cls-4" d="M543.61,143.87l-.68.82c4.2,3.69,11.67,6.75,18.92,8.25a17.57,17.57,0,0,0-3.42,4.11c-.91-.23-1.87-.55-2.82-.82V168H523.92V156.5c-1,.32-1.92.64-2.83.91a22.81,22.81,0,0,0-2.92-4.15c8.39-2,16.55-5.83,20.66-11.12ZM554,155.63a49.91,49.91,0,0,1-6.2-2.78V154h-16v-.91a53.07,53.07,0,0,1-5.52,2.5Zm-27.49,13.86h26.81v15.42h-5.56v-1.1H531.81V185h-5.34Zm5.15-4.78a17.51,17.51,0,0,0-1.55-4.74l3.51-1h-5.15v5.75Zm.19,8.34v1.82h15.91v-1.82Zm15.91,7.2v-1.82H531.81v1.82ZM537.37,159h-3.56a20.9,20.9,0,0,1,1.83,4.84l-2.92.91h4.65Zm6.56-8.43a44.93,44.93,0,0,1-3.83-3c-1.18,1-2.5,2-3.87,3ZM541.75,159v5.75H546l-2.74-.78a35.27,35.27,0,0,0,1.78-5Zm9,0H546l3.56.87c-.91,1.82-1.78,3.6-2.51,4.88h3.69Z"/></svg>
+      <span class="top-sep" aria-hidden="true"></span>
+      <div class="top-name"><span class="en">NOAH</span><b>成果冊</b></div>
+    </div>
+    <div class="top-r">
+      <button type="button" class="round" data-theme-toggle aria-label="切換深淺色"><svg width="22" height="22" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"></path></svg></button>
+      <button type="button" class="round" data-settings aria-label="外觀：主題、深淺色、動畫"><svg width="22" height="22" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a3.8 3.8 0 0 0 3.8-3.8c0-4.2-3.9-7.6-8.8-7.6z"></path><circle cx="7.6" cy="11.4" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="10.4" cy="7.4" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="15.2" cy="7.6" r="1.3" fill="currentColor" stroke="none"></circle></svg></button>
+    </div>
+    <div class="hero-main">
+      <div class="hero-l">
+        <div class="eyebrow">ACTIVITY&nbsp;&nbsp;REPORT<span>AY {{f.year}}</span></div>
+        <div class="hero-title">
+          <h1>活動成果冊</h1>
+          <span class="pill">{{heroPill}}<span class="pill-zh">{{heroPillZh}}</span></span>
+        </div>
+      </div>
+      <div class="hero-r" aria-label="目前步驟">
+        <div class="bigdate">{{stepNum}}<small>/07</small></div>
+        <div class="dow">STEP</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero-rule">
+    <span class="sub">南臺科技大學 學務處課外活動組 活動成果冊</span>
+    <div class="actions">
+      <a class="btn icon" href="index.html" style="text-decoration: none"><svg class="ai ai-prev" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></g></svg>企劃書</a>
+      <button type="button" class="btn icon" onClick="{{loadSample}}"><svg class="ai ai-spark" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></g></svg>載入範例資料</button>
+      <button type="button" class="btn icon" onClick="{{goStart}}"><svg class="ai ai-home" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></g></svg>回到開始</button>
+    </div>
+  </div>
+
+  <main class="layout">
+
+    <nav class="panel steps-panel" aria-label="填寫步驟">
+      <div class="panel-head"><h2>填寫步驟<span class="en">STEPS</span><span class="count">{{doneCount}}</span></h2></div>
+      <ol class="steps">
+        <sc-for list="{{steps}}" as="st" hint-placeholder-count="7">
+          <li>
+            <button type="button" class="step {{st.cls}}" onClick="{{st.go}}" aria-current="{{st.aria}}">
+              <span class="n">{{st.nn}}</span>
+              <span class="lbl">{{st.label}}</span>
+              <sc-if value="{{st.done}}" hint-placeholder-val="{{false}}"><span class="ok-dot" aria-label="已完成"></span></sc-if>
+              <sc-if value="{{st.notDone}}" hint-placeholder-val="{{true}}"><span class="todo-dot" aria-hidden="true"></span></sc-if>
+            </button>
+          </li>
+        </sc-for>
+      </ol>
+    </nav>
+
+    <section class="panel" aria-label="填寫內容">
+
+      <!-- 開始 -->
+      <sc-if value="{{isS0}}" hint-placeholder-val="{{true}}">
+        <div class="step-body" id="body-0">
+          <div class="panel-head"><h2>開始<span class="en">START</span></h2></div>
+          <p class="sub" style="margin: 0; font-size: 14px">活動辦完後照著步驟填，一鍵匯出成果冊 Word 與 PDF。用 Noah 企劃書匯出的 Word 丟進來，活動資料和預算會自動帶入。</p>
+          <div class="start">
+            <button type="button" class="card" onClick="{{startNew}}">
+              <span class="card-ico"><svg class="ai ai-pen" aria-hidden="true" width="26" height="26" style="width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/></g></svg></span>
+              <span class="k">01 — NEW</span>
+              <span class="t">建立新成果冊</span>
+              <span class="sub">從空白開始，一步一步填寫。</span>
+            </button>
+            <label class="card dashed">
+              <span class="card-ico"><svg class="ai ai-up" aria-hidden="true" width="26" height="26" style="width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/></g><path d="M5 20h14"/></svg></span>
+              <span class="k">02 — IMPORT</span>
+              <span class="t">匯入 Word</span>
+              <span class="sub">企劃書 Word：帶入活動資料與預算。成果冊 Word：整份帶回來繼續改。</span>
+              <span class="pick-cue"><svg class="ai ai-up" aria-hidden="true" width="15" height="15" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/></g><path d="M5 20h14"/></svg>選擇 .docx 檔</span>
+              <input type="file" accept=".docx" class="sr" onChange="{{onImport}}">
+            </label>
+          </div>
+          <sc-if value="{{hasDraft}}" hint-placeholder-val="{{false}}">
+            <button type="button" class="rp-draft" onClick="{{restoreDraft}}">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span style="flex: 1; min-width: 0"><b>繼續上次的成果冊</b><span class="sub" style="display: block">「{{draftName}}」・{{draftTime}} 自動存在這台裝置</span></span>
+              <svg class="ai ai-next" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></g></svg>
+            </button>
+          </sc-if>
+          <p class="note"><b>自動暫存：</b>填寫內容和照片會存在這台裝置，關掉頁面再回來可以接著做。換手機或電腦時，匯出 Word 再匯入就能延續。</p>
+        </div>
+      </sc-if>
+
+      <!-- 1 活動資料 -->
+      <sc-if value="{{isS1}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-1">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span></h2></div>
+          <p class="sub" style="margin: 0">{{stepHint}}</p>
+          <div class="fields">
+            <label class="field">學年度<input type="text" inputmode="numeric" value="{{f.year}}" onChange="{{on.year}}" placeholder="115"></label>
+            <label class="field">學期<select value="{{f.term}}" onChange="{{on.term}}"><option value="第一學期">第一學期</option><option value="第二學期">第二學期</option><option value="暑假">暑假</option><option value="寒假">寒假</option></select></label>
+            <label class="field"><span>主辦單位<span class="req">*</span></span><input type="text" value="{{f.org}}" onChange="{{on.org}}" placeholder="例：第二十七屆學生會"></label>
+            <label class="field">指導單位<input type="text" value="{{f.guide}}" onChange="{{on.guide}}"></label>
+            <label class="field"><span>活動名稱<span class="req">*</span></span><input type="text" value="{{f.name}}" onChange="{{on.name}}" placeholder="例：師生座談會"></label>
+            <label class="field"><span>活動負責人<span class="req">*</span></span><input type="text" value="{{f.leader}}" onChange="{{on.leader}}" placeholder="姓名"></label>
+            <label class="field">負責人電話<input type="tel" value="{{f.phone}}" onChange="{{on.phone}}" placeholder="選填，會放在封面"></label>
+          </div>
+          <div class="fields">
+            <label class="field"><span>活動日期<span class="req">*</span></span><input type="date" value="{{f.date}}" onChange="{{on.date}}"></label>
+            <label class="field"><span>開始時間<span class="req">*</span></span><input type="time" value="{{f.start}}" onChange="{{on.start}}"></label>
+            <label class="field"><span>結束時間<span class="req">*</span></span><input type="time" value="{{f.end}}" onChange="{{on.end}}"></label>
+            <label class="field"><span>活動地點<span class="req">*</span></span><input type="text" value="{{f.place}}" onChange="{{on.place}}" placeholder="例：N 棟文炳館音樂廳"></label>
+            <label class="field"><span>參與對象<span class="req">*</span></span><input type="text" value="{{f.target}}" onChange="{{on.target}}" placeholder="例：本校師生"></label>
+            <label class="field"><span>活動場次<span class="req">*</span></span><input type="number" min="1" value="{{f.sessions}}" onChange="{{on.sessions}}"></label>
+          </div>
+          <p class="note">封面和報告表會寫成：<b>{{timeLine}}</b>。日期、地點只填這一次，整本成果冊都用同一份，不會前後不一致。</p>
+          <section class="uploads" aria-label="封面照片">
+            <div class="up-title">封面照片<span class="en" style="margin-left: 8px">COVER</span><span class="sub up-note">放在封面標題下方，3:2 橫式；在照片上拖拉調整位置</span></div>
+            <div class="rp-cover">
+              <sc-if value="{{coverV.has}}" hint-placeholder-val="{{false}}">
+                <div class="rp-crop" data-crop="cover" title="拖拉移動，滾輪或雙指縮放"><img src="{{coverV.src}}" style="{{coverV.style}}" alt="封面照片" draggable="false"></div>
+                <div class="rp-zoom"><span class="en">ZOOM</span><input type="range" min="1" max="4" step="0.01" value="{{coverV.s}}" onChange="{{coverV.onZoom}}" aria-label="封面照片放大"><span class="jost">{{coverV.zoomPct}}</span><button type="button" class="btn icon ghost" onClick="{{coverV.reset}}">置中</button></div>
+              </sc-if>
+              <sc-if value="{{coverV.empty}}" hint-placeholder-val="{{true}}">
+                <div class="rp-crop is-empty"><span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>封面照片（例如活動大合照）</span></div>
+              </sc-if>
+              <div class="actions">
+                <label class="btn icon up-pick"><svg class="ai ai-up" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/></g><path d="M5 20h14"/></svg>{{coverLabel}}<input type="file" accept="image/*" class="sr" onChange="{{pickCover}}"></label>
+                <sc-if value="{{coverV.has}}" hint-placeholder-val="{{false}}"><button type="button" class="btn icon ghost" onClick="{{clearCover}}">移除</button></sc-if>
+              </div>
+            </div>
+          </section>
+        </div>
+      </sc-if>
+
+      <!-- 2 執行成果 -->
+      <sc-if value="{{isS2}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-2">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span></h2></div>
+          <p class="sub" style="margin: 0">{{stepHint}}</p>
+          <div class="rp-people">
+            <div class="rp-pg"><div class="rp-pg-h"><b>工作人員</b><span class="jost">{{P.staff}}</span></div>
+              <div class="fields rp-mf"><label class="field">男<input type="number" min="0" inputmode="numeric" value="{{f.staffM}}" onChange="{{on.staffM}}"></label><label class="field">女<input type="number" min="0" inputmode="numeric" value="{{f.staffF}}" onChange="{{on.staffF}}"></label></div></div>
+            <div class="rp-pg"><div class="rp-pg-h"><b>參與（受惠）人員</b><span class="jost">{{P.part}}</span></div>
+              <div class="fields rp-mf"><label class="field">男<input type="number" min="0" inputmode="numeric" value="{{f.partM}}" onChange="{{on.partM}}"></label><label class="field">女<input type="number" min="0" inputmode="numeric" value="{{f.partF}}" onChange="{{on.partF}}"></label></div></div>
+            <div class="rp-pg rp-pg-all"><div class="rp-pg-h"><b>總人次</b><span class="jost">{{P.all}}</span></div><span class="sub">自動加總</span></div>
+          </div>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+            <legend class="field" style="padding: 0; margin-bottom: 10px">成果報告形式（可複選）</legend>
+            <div class="choice">
+              <sc-for list="{{fmtTags}}" as="t" hint-placeholder-count="3"><button type="button" class="tag {{t.cls}}" onClick="{{t.go}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for>
+            </div>
+            <sc-if value="{{fmOther}}" hint-placeholder-val="{{false}}"><label class="field">其他：請說明<input type="text" value="{{fmOtherText}}" onChange="{{onFmOther}}"></label></sc-if>
+          </fieldset>
+          <label class="field"><span>執行成果與效益評估<span class="req">*</span></span><span class="help">一行一點，匯出時自動編號。寫做了什麼、學到什麼、帶來什麼效益。</span>
+            <textarea value="{{f.outcome}}" onChange="{{on.outcome}}" style="min-height: 200px" placeholder="例：活動前先透過問卷與訪談蒐集同學意見，彙整成座談議題……"></textarea>
+            <span class="rp-count {{outCls}}">{{outLen}} / 200 字</span></label>
+          <div class="field" style="gap: 10px"><span>檢討與建議<span class="req">*</span></span><span class="help">每一條檢討配一條改善建議，匯出成對照表。</span>
+            <div class="rp-reviews">
+              <sc-for list="{{reviewRows}}" as="r" hint-placeholder-count="2">
+                <div class="rp-rv">
+                  <span class="rp-n jost">{{r.nn}}</span>
+                  <textarea aria-label="檢討內容" value="{{r.issue}}" onChange="{{r.on.issue}}" placeholder="檢討：遇到什麼問題"></textarea>
+                  <textarea aria-label="改善建議" value="{{r.fix}}" onChange="{{r.on.fix}}" placeholder="改善：下次怎麼做"></textarea>
+                  <button type="button" class="x" onClick="{{r.remove}}" aria-label="刪除這一條"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+                </div>
+              </sc-for>
+            </div>
+            <div class="actions" style="align-items: center"><button type="button" class="btn ghost" onClick="{{addReview}}"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>新增一條</button><span class="rp-count {{rvCls}}">{{rvLen}} / 200 字</span></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 3 活動剪影 -->
+      <sc-if value="{{isS3}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-3">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span><span class="count">{{photoN}}</span></h2></div>
+          <p class="sub" style="margin: 0">{{stepHint}}</p>
+          <sc-if value="{{noPhotos}}" hint-placeholder-val="{{true}}">
+            <label class="card dashed rp-drop">
+              <span class="card-ico"><svg class="ai ai-up" aria-hidden="true" width="26" height="26" style="width:26px;height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/></g><path d="M5 20h14"/></svg></span>
+              <span class="t">選擇活動照片</span>
+              <span class="sub">可以一次選很多張，之後再調位置、寫說明、排順序。</span>
+              <input type="file" accept="image/*" multiple class="sr" onChange="{{pickPhotos}}">
+            </label>
+          </sc-if>
+          <sc-if value="{{hasPhotos}}" hint-placeholder-val="{{false}}">
+            <p class="note">共 <b>{{photoN}}</b> 張，會排成 <b>{{photoPages}}</b> 頁。在照片上<b>拖拉</b>移動位置，<b>滾輪或雙指</b>縮放，也可以用下面的拉桿。</p>
+            <div class="rp-photos">
+              <sc-for list="{{photoRows}}" as="p" hint-placeholder-count="2">
+                <div class="rp-ph">
+                  <div class="rp-ph-h"><span class="rp-n jost">{{p.nn}}</span><span class="sub">第 {{p.page}} 頁</span>
+                    <span style="margin-left: auto; display: flex; gap: 4px">
+                      <button type="button" class="x" onClick="{{p.up}}" disabled="{{p.first}}" aria-label="往前移"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button>
+                      <button type="button" class="x" onClick="{{p.down}}" disabled="{{p.last}}" aria-label="往後移"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
+                      <button type="button" class="x" onClick="{{p.remove}}" aria-label="刪除這張"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+                    </span></div>
+                  <div class="rp-crop" data-crop="{{p.key}}" title="拖拉移動，滾輪或雙指縮放"><img src="{{p.src}}" style="{{p.style}}" alt="活動照片 {{p.idx}}" draggable="false"></div>
+                  <div class="rp-zoom"><span class="en">ZOOM</span><input type="range" min="1" max="4" step="0.01" value="{{p.s}}" onChange="{{p.onZoom}}" aria-label="照片 {{p.idx}} 放大"><span class="jost">{{p.zoomPct}}</span><button type="button" class="btn icon ghost" onClick="{{p.reset}}">置中</button></div>
+                  <input type="text" class="rp-cap" aria-label="照片 {{p.idx}} 內容說明" value="{{p.cap}}" onChange="{{p.on.cap}}" placeholder="內容說明，例：工作人員布置主席台">
+                </div>
+              </sc-for>
+            </div>
+            <label class="btn ghost add-row up-pick"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>{{photosLabel}}<input type="file" accept="image/*" multiple class="sr" onChange="{{pickPhotos}}"></label>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- 4 簽到表 -->
+      <sc-if value="{{isS4}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-4">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span><span class="count">{{signN}}</span></h2></div>
+          <p class="sub" style="margin: 0">{{stepHint}}</p>
+          <sc-if value="{{hasSignRows}}" hint-placeholder-val="{{true}}">
+            <div class="tbl"><div class="tbl-in" style="min-width: 640px">
+              <div class="tr th" style="grid-template-columns: 40px 44px 150px 140px 130px minmax(0, 1fr)"><span></span><span>#</span><span>學號</span><span>班級</span><span>姓名</span><span>簽名</span></div>
+              <sc-for list="{{signRows}}" as="r" hint-placeholder-count="3">
+                <div class="tr" style="grid-template-columns: 40px 44px 150px 140px 130px minmax(0, 1fr)">
+                  <button type="button" class="x" onClick="{{r.remove}}" aria-label="刪除這一列"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+                  <span class="idx">{{r.idx}}</span>
+                  <input type="text" aria-label="學號" value="{{r.sid}}" onChange="{{r.on.sid}}" autocapitalize="characters">
+                  <input type="text" aria-label="班級" value="{{r.cls}}" onChange="{{r.on.cls}}">
+                  <input type="text" aria-label="姓名" value="{{r.name}}" onChange="{{r.on.name}}">
+                  <button type="button" class="rp-sign" onClick="{{r.pad}}">
+                    <sc-if value="{{r.hasSign}}" hint-placeholder-val="{{false}}"><img src="{{r.sign}}" alt="簽名"></sc-if>
+                    <sc-if value="{{r.noSign}}" hint-placeholder-val="{{true}}"><span><svg class="ai ai-pen" aria-hidden="true" width="15" height="15" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M14 6.5l3.5 3.5"/></g></svg>簽名</span></sc-if>
+                  </button>
+                </div>
+              </sc-for>
+            </div></div>
+          </sc-if>
+          <div class="actions" style="align-items: center">
+            <button type="button" class="btn ghost" onClick="{{addSign}}"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>新增一列</button>
+            <span class="sub">已簽 {{signedN}} 位</span>
+          </div>
+          <details class="rp-paste">
+            <summary>從 Excel 或報名表貼上整份名單</summary>
+            <label class="field" style="margin-top: 10px"><span class="help">一行一位，學號、班級、姓名用空格或 Tab 隔開都可以（從 Excel 直接複製三欄貼上）。</span>
+              <textarea value="{{paste}}" onChange="{{onPaste}}" style="min-height: 120px" placeholder="4B1G0001	資工三甲	王小明"></textarea></label>
+            <button type="button" class="btn" onClick="{{addPasted}}"><svg class="ai ai-list" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M8 7l3 3 5-6" /></g><path d="M4 13h16M4 18h11"/></svg>加入名單</button>
+          </details>
+          <section class="uploads" aria-label="紙本簽到單">
+            <div class="up-title">紙本簽到單照片<span class="en" style="margin-left: 8px">PHOTOS</span><span class="sub up-note">現場用紙本簽到的話，拍照放上來，會接在名單後面</span></div>
+            <sc-if value="{{hasSp}}" hint-placeholder-val="{{false}}">
+              <div class="rp-sp">
+                <sc-for list="{{spRows}}" as="p" hint-placeholder-count="1">
+                  <figure><img src="{{p.src}}" alt="簽到單照片 {{p.nn}}"><button type="button" class="x" onClick="{{p.remove}}" aria-label="刪除"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button></figure>
+                </sc-for>
+              </div>
+            </sc-if>
+            <div class="actions"><label class="btn icon up-pick"><svg class="ai ai-up" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 15V4"/><path d="M7 9l5-5 5 5"/></g><path d="M5 20h14"/></svg>{{spLabel}}<input type="file" accept="image/*" multiple class="sr" onChange="{{pickSp}}"></label></div>
+          </section>
+        </div>
+      </sc-if>
+
+      <!-- 5 心得分享 -->
+      <sc-if value="{{isS5}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-5">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span><span class="count">{{fbLen}} 字</span></h2></div>
+          <p class="sub" style="margin: 0">{{stepHint}}</p>
+          <div class="rp-fbs">
+            <sc-for list="{{fbRows}}" as="r" hint-placeholder-count="2">
+              <div class="rp-fb">
+                <div class="rp-ph-h"><span class="rp-n jost">{{r.nn}}</span>
+                  <select aria-label="身分" value="{{r.role}}" onChange="{{r.on.role}}" style="width: auto; min-height: 36px; padding: 4px 34px 4px 12px; font-size: 13.5px"><option value="參與同學">參與同學</option><option value="工作人員">工作人員</option><option value="師長">師長</option><option value="">不標示</option></select>
+                  <span class="rp-count {{r.lenCls}}" style="margin-left: auto">{{r.len}} 字</span>
+                  <button type="button" class="x" onClick="{{r.remove}}" aria-label="刪除這則"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button></div>
+                <textarea aria-label="心得 {{r.idx}}" value="{{r.text}}" onChange="{{r.on.text}}" style="min-height: 110px" placeholder="參與這次活動的心得與收穫"></textarea>
+              </div>
+            </sc-for>
+          </div>
+          <button type="button" class="btn ghost add-row" onClick="{{addFb}}"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>新增一則心得</button>
+        </div>
+      </sc-if>
+
+      <!-- 6 經費結算 -->
+      <sc-if value="{{isS6}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-6">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span></h2></div>
+          <p class="sub" style="margin: 0">{{stepHint}}</p>
+          <div class="rp-buds">
+            <sc-for list="{{budRows}}" as="r" hint-placeholder-count="2">
+              <div class="rp-bud">
+                <div class="rp-ph-h"><span class="rp-n jost">{{r.nn}}</span><input type="text" aria-label="項目" value="{{r.item}}" onChange="{{r.on.item}}" placeholder="項目，例：膳食費" style="flex: 1; min-height: 40px">
+                  <button type="button" class="x" onClick="{{r.remove}}" aria-label="刪除這一項"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button></div>
+                <div class="rp-bud-g">
+                  <label class="field">預算（企劃書）<input type="number" min="0" inputmode="numeric" value="{{r.budget}}" onChange="{{r.on.budget}}"></label>
+                  <label class="field">實際花費<input type="number" min="0" inputmode="numeric" value="{{r.actual}}" onChange="{{r.on.actual}}" placeholder="必填"></label>
+                  <div class="field">餘絀<div class="readout jost {{r.diffCls}}">{{r.diff}}</div></div>
+                  <label class="field">經費來源<select value="{{r.source}}" onChange="{{r.on.source}}"><option value="學輔支應">學輔支應</option><option value="社團自籌">社團自籌</option></select></label>
+                </div>
+                <label class="field">說明<span class="help">一行一筆明細，例：日間部學生餐盒 100元×260人＝26,000元</span><textarea value="{{r.note}}" onChange="{{r.on.note}}" style="min-height: 84px"></textarea></label>
+              </div>
+            </sc-for>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn ghost" onClick="{{addBud}}"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>新增經費項目</button>
+            <button type="button" class="btn" onClick="{{copyBudget}}"><svg class="ai ai-list" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M8 7l3 3 5-6" /></g><path d="M4 13h16M4 18h11"/></svg>實際金額照預算帶入</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="k">預算 BUDGET</div><div class="v">{{bs.budget}}<small>元</small></div></div>
+            <div class="stat"><div class="k">實際 ACTUAL</div><div class="v">{{bs.actual}}<small>元</small></div></div>
+            <div class="stat"><div class="k">餘絀 DIFF</div><div class="v">{{bs.diff}}<small>元</small></div></div>
+          </div>
+          <p class="note">課外組補助 <b>{{bs.sub}}</b> 元・社團自籌 <b>{{bs.self}}</b> 元（依實際花費）。成果報告表的「補助金額」會自動用課外組補助。</p>
+        </div>
+      </sc-if>
+
+      <!-- 7 匯出 -->
+      <sc-if value="{{isS7}}" hint-placeholder-val="{{false}}">
+        <div class="step-body" id="body-7">
+          <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span></h2></div>
+          <sc-if value="{{hasIssues}}" hint-placeholder-val="{{true}}">
+            <div class="missing">
+              <p style="margin: 0; font-size: 14px">還有 <b class="jost" style="font-size: 18px">{{issueN}}</b> 項沒完成，匯出後會以紅字標出：</p>
+              <ul class="chips">
+                <sc-for list="{{issues}}" as="m" hint-placeholder-count="3"><li><button type="button" class="chip" onClick="{{m.go}}"><span class="live-dot" aria-hidden="true"></span>{{m.text}}</button></li></sc-for>
+              </ul>
+            </div>
+          </sc-if>
+          <sc-if value="{{noIssues}}" hint-placeholder-val="{{false}}"><div class="allset"><span class="ok-dot" aria-hidden="true"></span>必填資料都齊了，可以匯出</div></sc-if>
+          <sc-if value="{{hasWarns}}" hint-placeholder-val="{{false}}">
+            <sc-for list="{{warns}}" as="w" hint-placeholder-count="1"><div class="warn" role="note"><span class="live-dot" aria-hidden="true"></span>{{w.text}}</div></sc-for>
+          </sc-if>
+          <label class="field">檔名<input type="text" value="{{fileName}}" onChange="{{on.fileName}}"></label>
+          <div class="export-btns">
+            <button type="button" class="btn primary big" onClick="{{exportWord}}" disabled="{{busyAny}}"><svg class="ai ai-down" aria-hidden="true" width="20" height="20" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path></g><path d="M5 20h14"></path></svg>{{wordLabel}}</button>
+            <button type="button" class="btn big" onClick="{{exportPdf}}" disabled="{{busyAny}}"><svg class="ai ai-down" aria-hidden="true" width="20" height="20" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path></g><path d="M5 20h14"></path></svg>{{pdfLabel}}</button>
+          </div>
+          <p role="status" class="sys" style="color: var(--muted)"><span class="{{sysDot}}" aria-hidden="true"></span>{{sysLine}}</p>
+          <sc-if value="{{hasJob}}" hint-placeholder-val="{{false}}">
+            <section class="job" aria-label="匯出過程" aria-live="polite">
+              <div class="job-head">
+                <b>{{job.title}}<span class="en" style="margin-left: 8px">{{job.en}}</span></b>
+                <span style="display: flex; align-items: baseline; gap: 10px"><span class="sub" style="color: {{job.statusColor}}">{{job.statusText}}</span><span class="job-pct">{{job.pct}}%</span></span>
+              </div>
+              <div class="linebar {{job.barCls}}" role="progressbar" aria-label="匯出進度" aria-valuenow="{{job.pct}}" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width: {{job.pct}}%"></div></div>
+              <ol class="log">
+                <sc-for list="{{job.stages}}" as="sg" hint-placeholder-count="5">
+                  <li class="{{sg.cls}}" aria-current="{{sg.aria}}"><span class="dot" aria-hidden="true"></span><span class="l">{{sg.label}}</span><span class="d">{{sg.detail}}</span></li>
+                </sc-for>
+              </ol>
+              <sc-if value="{{job.hasThumbs}}" hint-placeholder-val="{{false}}">
+                <div class="thumbs"><sc-for list="{{job.thumbs}}" as="t" hint-placeholder-count="4"><figure><img src="{{t.src}}" alt="{{t.label}}"><figcaption>{{t.label}}</figcaption></figure></sc-for></div>
+              </sc-if>
+              <sc-if value="{{hasDl}}" hint-placeholder-val="{{false}}">
+                <div class="actions" style="padding-top: 12px; border-top: 1px solid var(--hair); align-items: center">
+                  <button type="button" class="btn neon" onClick="{{redownload}}" disabled="{{busyAny}}">再下載一次：{{dl.name}}</button>
+                  <span class="sub jost">{{dl.size}}</span>
+                </div>
+              </sc-if>
+            </section>
+          </sc-if>
+          <p class="sub" style="margin: 0">Word 可以再用 Word 修改，也能匯入回本工具繼續改。滿意度調查分析表之後會加進來，目前請另外附上。</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{inStep}}" hint-placeholder-val="{{false}}">
+        <div class="foot" style="margin-top: 22px">
+          <button type="button" class="btn" onClick="{{prev}}"><svg class="ai ai-prev" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></g></svg>上一步</button>
+          <sc-if value="{{notLast}}" hint-placeholder-val="{{true}}">
+            <button type="button" class="btn primary" onClick="{{next}}">下一步：{{nextLabel}}<svg class="ai ai-next" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></g></svg></button>
+          </sc-if>
+        </div>
+      </sc-if>
+    </section>
+
+    <aside class="panel preview-col rp-pvcol {{zoomCls}}" aria-label="成果冊預覽">
+      <div class="rp-pv-in">
+        <div class="panel-head" style="margin: 0"><h2>預覽<span class="en">PREVIEW</span></h2>
+          <button type="button" class="btn icon" onClick="{{toggleZoom}}"><svg class="ai ai-zoom" aria-hidden="true" width="16" height="16" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></g></svg>{{zoomBtn}}</button></div>
+        <div class="tabs" role="tablist" aria-label="預覽頁面">
+          <sc-for list="{{pvTabs}}" as="pg" hint-placeholder-count="6"><button type="button" role="tab" class="tab {{pg.cls}}" aria-selected="{{pg.sel}}" onClick="{{pg.go}}">{{pg.label}}</button></sc-for>
+        </div>
+        <div id="rp-pv" class="rp-pv" data-dc-keep></div>
+        <p class="paper-note sub">跟匯出的 PDF 同一套排版。紅字是還沒填的地方。</p>
+      </div>
+    </aside>
+  </main>
+ </div>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+    <div role="status" class="toast">{{toast}}</div>
+  </sc-if>
+</div>
+</template>
+<div id="dc-root"></div>
+
+<script src="js/vendor/jszip.min.js"></script>
+<script src="js/vendor/html2canvas.min.js"></script>
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/vendor/morphdom.js"></script>
+<script src="js/fill-docx.js"></script>
+<script src="js/template-b64.js"></script>
+<script src="js/report-layout.js"></script>
+<script src="js/report-docx.js"></script>
+<script src="js/dc-runtime.js"></script>
+<script src="js/report.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

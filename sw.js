@@ -1,7 +1,8 @@
 /* 離線快取：網站檔案先用快取、背景更新（stale-while-revalidate）；Google 字型同樣快取。改版時把 VERSION 加一。 */
-var VERSION = 'proposal-v10';
+var VERSION = 'proposal-v11';
 var CORE = ['./', 'index.html', 'css/app.css', 'js/theme.js', 'js/pwa.js', 'js/settings.js', 'js/motion.js', 'css/themes.css', 'js/vendor/jszip.min.js', 'js/vendor/html2canvas.min.js',
   'js/vendor/jspdf.umd.min.js', 'js/vendor/morphdom.js', 'js/timefmt.js', 'js/places.js', 'js/fill-docx.js', 'js/pdf.js', 'js/template-b64.js', 'js/dc-runtime.js', 'js/app.js',
+  'report.html', 'css/report.css', 'js/report-layout.js', 'js/report-docx.js', 'js/report.js',
   'manifest.webmanifest', 'assets/cover-seal.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

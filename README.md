@@ -8,6 +8,13 @@
 - 安卓 App：https://github.com/STUSTSA/proposal/releases/download/apk-latest/proposal.apk （main 每次更新自動重建）
 - 前身：linkmasterking/-v1（單檔版），2026-11 拆檔並移到學生會帳號。
 
+## Noah 成果冊（report.html）
+活動辦完後做成果冊：封面、成果報告表、活動剪影（每頁 6 張，照片固定 3:2 框、每張可拖拉縮放裁切）、簽到表（學號／班級／姓名／手寫簽名，可貼上整份名單或附紙本簽到單照片）、心得分享、經費結算表。匯出 Word 與 PDF；可以匯入企劃書 Word 帶入活動資料與預算，或匯入成果冊 Word 繼續改；填寫內容自動暫存在裝置（IndexedDB）。滿意度調查分析表尚未做。
+- `report.html`：成果冊頁面與樣板；`css/report.css`：成果冊專用元件
+- `js/report.js`：步驟、欄位、照片裁切、簽名板、匯入、暫存、匯出流程
+- `js/report-layout.js`：A4 排版（預覽與 PDF 共用，樣式由 JS 自己插入）
+- `js/report-docx.js`：從零組出 Word（標楷體），夾帶 `report/data.json` 供匯入
+
 ## 結構（根目錄就是網站，GitHub Pages 原樣提供，沒有打包器）
 - `index.html`：頁面與畫面樣板（`<template id="dc-tpl">`，由 `js/dc-runtime.js` 執行）
 - `css/app.css`：樣式。視覺對齊學生會數位系統（STUSTSA/council 的米黃主題：米黃底、白色大圓角色塊、深藍字、學生會黃、膠囊按鈕，Jost＋Noto Sans TC），深淺色由 `js/theme.js` 切換

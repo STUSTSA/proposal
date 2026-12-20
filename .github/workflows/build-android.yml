@@ -30,7 +30,7 @@ jobs:
         run: |
           W=android/app/build/webassets/www
           mkdir -p "$W/assets"
-          cp -r index.html manifest.webmanifest css js icons "$W/"
+          cp -r index.html report.html manifest.webmanifest css js icons "$W/"
           cp assets/cover-seal.png "$W/assets/"
       - name: Prepare signing key (optional)
         env:
