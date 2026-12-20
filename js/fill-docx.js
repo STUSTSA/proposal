@@ -91,6 +91,7 @@
       flow: parsed.flow.length ? parsed.flow : (saved.flow || []),
       budget: parsed.budget.length ? parsed.budget : (saved.budget || []),
       checks: parsed.checks.some(function (c) { return c; }) ? parsed.checks : (saved.checks || []),
+      times: (parsed.times && parsed.times.length) ? parsed.times : (saved.times || []),
       images: saved.images || {}
     };
   }
@@ -132,8 +133,10 @@
     if ((m = ppl.match(/對象為(.+?)，/))) f.target = m[1];
     if ((m = ppl.match(/工作人員(\d+)人/))) f.staffCount = m[1];
     if ((m = ppl.match(/預計參與(\d+)人/))) f.participants = m[1];
-    var tm = after('活動時間：', 1);
-    if ((m = tm.match(/(\d+)年(\d+)月(\d+)日(\d+)時(\d+)分至(\d+)時(\d+)分/))) {
+    var tm = after('活動時間：', 1), PTp = (typeof window !== 'undefined' && window.ProposalTime) || null;
+    var tp = PTp ? PTp.parse(tm) : null, times = [];
+    if (tp) { Object.assign(f, tp.f); times = tp.times; }
+    else if ((m = tm.match(/(\d+)年(\d+)月(\d+)日(\d+)時(\d+)分至(\d+)時(\d+)分/))) {
       var p2 = function (n) { return ('0' + n).slice(-2); };
       f.date = (Number(m[1]) + 1911) + '-' + p2(m[2]) + '-' + p2(m[3]);
       f.start = p2(m[4]) + ':' + p2(m[5]); f.end = p2(m[6]) + ':' + p2(m[7]);
@@ -171,7 +174,7 @@
     var noteRow = rowsOf(tbls[4])[2];
     f.checkNote = noteRow ? noteRow[1].filter(function (t) { return t.trim() && t.indexOf('簽章') < 0; }).join('\n') : '';
     Object.keys(f).forEach(function (k) { if (f[k] == null) f[k] = ''; });
-    return { f: f, staff: staff, flow: flow, budget: budget, checks: checks };
+    return { f: f, times: times, staff: staff, flow: flow, budget: budget, checks: checks };
   }
 
   function fillDocument(doc, data, ctx) {
@@ -270,7 +273,10 @@
     function roc(d) { if (!d) return '○○年○月○日'; var p = d.split('-'); return (Number(p[0]) - 1911) + '年' + Number(p[1]) + '月' + Number(p[2]) + '日'; }
     function hm(t) { if (!t) return '○○時○○分'; var p = t.split(':'); return p[0] + '時' + p[1] + '分'; }
     function money(n) { return Number(n || 0).toLocaleString('en-US'); }
-    var time = { t: roc(f.date) + hm(f.start) + '至' + hm(f.end), c: (f.date && f.start && f.end) ? INK : RED };
+    var PT = (typeof window !== 'undefined' && window.ProposalTime) || null;
+    var timeOk = PT ? PT.ok(f, data.times) : !!(f.date && f.start && f.end);
+    var time = { t: PT ? PT.text(f, data.times) : roc(f.date) + hm(f.start) + '至' + hm(f.end), c: timeOk ? INK : RED };
+    var timeCover = { t: PT ? PT.text(f, data.times, { brief: true }) : time.t, c: time.c };
     var sc = Number(f.staffCount || 0), pc = Number(f.participants || 0);
     var org = val(f.org, '○○社'), name = val(f.name, '○○活動'), type = val(f.type, '○○'), place = val(f.place, '○○');
     var coOrg = { t: f.coOrg || '無', c: INK };
@@ -288,7 +294,7 @@
     setAfterLabel(pAt('指導單位：', 0), '指導單位：', f.guide || '學務處課外活動組', INK);
     setAfterLabel(pAt('主辦單位', 0), '主辦單位：', org.t, org.c);
     setAfterLabel(pAt('協辦單位：', 0), '協辦單位：', coOrg.t, coOrg.c);
-    setAfterLabel(pAt('活動時間：', 0), '活動時間：', time.t, time.c);
+    setAfterLabel(pAt('活動時間：', 0), '活動時間：', timeCover.t, timeCover.c);
     setAfterLabel(pAt('活動地點：', 0), '活動地點：', place.t, place.c);
 
     // ---------- 內文 ----------
