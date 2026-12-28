@@ -322,7 +322,7 @@
                   <label class="field">預算（企劃書）<input type="number" min="0" inputmode="numeric" value="{{r.budget}}" onChange="{{r.on.budget}}"></label>
                   <label class="field">實際花費<input type="number" min="0" inputmode="numeric" value="{{r.actual}}" onChange="{{r.on.actual}}" placeholder="必填"></label>
                   <div class="field">餘絀<div class="readout jost {{r.diffCls}}">{{r.diff}}</div></div>
-                  <label class="field">經費來源<select value="{{r.source}}" onChange="{{r.on.source}}"><option value="學輔支應">學輔支應</option><option value="社團自籌">社團自籌</option></select></label>
+                  <div class="field">經費來源<select aria-label="經費來源" value="{{r.srcSel}}" onChange="{{r.onSrc}}"><option value="學輔支應">學輔支應</option><option value="社團自籌">社團自籌</option><option value="__custom">自訂</option></select><sc-if value="{{r.isCustom}}" hint-placeholder-val="{{false}}"><input type="text" aria-label="自訂經費來源" placeholder="輸入來源，例：企業贊助" maxlength="20" value="{{r.source}}" onChange="{{r.on.source}}"></sc-if></div>
                 </div>
                 <label class="field">說明<span class="help">一行一筆明細，例：日間部學生餐盒 100元×260人＝26,000元</span><textarea value="{{r.note}}" onChange="{{r.on.note}}" style="min-height: 84px"></textarea></label>
               </div>
@@ -337,7 +337,7 @@
             <div class="stat"><div class="k">實際 ACTUAL</div><div class="v">{{bs.actual}}<small>元</small></div></div>
             <div class="stat"><div class="k">餘絀 DIFF</div><div class="v">{{bs.diff}}<small>元</small></div></div>
           </div>
-          <p class="note">課外組補助 <b>{{bs.sub}}</b> 元・社團自籌 <b>{{bs.self}}</b> 元（依實際花費）。成果報告表的「補助金額」會自動用課外組補助。</p>
+          <p class="note">課外組補助 <b>{{bs.sub}}</b> 元・社團自籌 <b>{{bs.self}}</b> 元{{bs.others}}（依實際花費）。成果報告表的「補助金額」會自動用課外組補助。</p>
         </div>
       </sc-if>
 

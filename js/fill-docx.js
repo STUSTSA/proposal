@@ -1,3 +1,32 @@
+// 經費來源：學輔支應、社團自籌，或使用者自訂的文字。企劃書與成果冊的畫面、Word、PDF 共用
+(function () {
+  var SUB = '學輔支應', SELF = '社團自籌', OTHER = '其他', PICK = '__custom';
+  function clean(s) { return String(s == null ? '' : s).trim(); }
+  function isCustom(r) { var s = clean(r.source); return !!r.custom || (s !== SUB && s !== SELF); }
+  // 自訂但還沒填文字時，文件上先寫「其他」
+  function label(r) { return clean(r.source) || OTHER; }
+  // 依來源加總；前兩筆固定是學輔支應、社團自籌，自訂的依出現順序排在後面
+  function sums(rows, amount) {
+    var out = [{ name: SUB, total: 0, idx: [] }, { name: SELF, total: 0, idx: [] }];
+    (rows || []).forEach(function (r, i) {
+      var amt = amount(r);
+      if (amt == null) return; // 還沒填的空白列不算
+      var n = label(r), g = out.filter(function (x) { return x.name === n; })[0];
+      if (!g) { g = { name: n, total: 0, idx: [] }; out.push(g); }
+      g.total += amt; g.idx.push(i + 1);
+    });
+    return out;
+  }
+  // 下拉選單選了之後要寫回那一列的欄位
+  function pick(v) { return v === PICK ? { source: '', custom: true } : { source: v, custom: false }; }
+  // 數量＋單位。單位以數字開頭（例：3天、12入）時中間空一格，否則 2＋3天 會變成 23天，匯入時數量也會讀錯
+  function qty(r, zero) {
+    var q = r.qty || (zero ? '0' : ''), u = clean(r.unit);
+    return q + (q && /^[\d０-９.]/.test(u) ? ' ' : '') + u;
+  }
+  window.BudgetSource = { qty: qty, SUB: SUB, SELF: SELF, PICK: PICK, isCustom: isCustom, label: label, sums: sums, pick: pick };
+})();
+
 
 // 企劃書範本填寫引擎：把資料直接寫進學校原始 .docx 範本（瀏覽器與 Node 共用）
 // 用法：fillProposal(JSZip, templateBuffer, data, { DOMParser, XMLSerializer }) -> Promise<Uint8Array>
@@ -160,10 +189,10 @@
       if (c.length < 6 || !/^\d+$/.test(c[0].join('').trim())) return;
       var qtyRaw = c[3].join('').trim(), qm = qtyRaw.match(/^([\d.]+)\s*(.*)$/);
       var noteLines = c[5].filter(function (x) { return x.trim(); });
-      var src = (noteLines[0] || '').match(/【(.+?)】/);
+      var src = (noteLines[0] || '').match(/^\s*【(.+)】\s*$/) || (noteLines[0] || '').match(/【(.+?)】/);
       var note = noteLines.slice(src ? 1 : 0).join('\n').replace(/[\d,]+元\*[\d.]+.*?=[\d,]+元$/, '').trim();
       budget.push({ item: c[1].join('').trim(), price: c[2].join('').replace(/[^\d.]/g, ''), qty: qm ? qm[1] : '', unit: qm ? qm[2] : qtyRaw,
-        source: src && src[1] === '學輔支應' ? '學輔支應' : '社團自籌', note: note });
+        source: (src && src[1].trim()) || '社團自籌', note: note });
     });
     var checks = [];
     var cr = rowsOf(tbls[4])[1];
@@ -354,26 +383,28 @@
       setCell(titleCell, name.t + '  經費預算表', name.c);
       var proto = rows[2], totalRow = rows[rows.length - 2], srcRow = rows[rows.length - 1];
       rows.slice(2, rows.length - 2).forEach(function (r) { t.removeChild(r); });
-      var total = 0, sub = 0, self = 0, subIdx = [], selfIdx = [];
+      var total = 0, BS = window.BudgetSource;
       var items = data.budget.filter(function (b) { return b.item || b.price; });
       items.forEach(function (b, i) {
-        var amt = Number(b.price || 0) * Number(b.qty || 0), idx = i + 1, unit = b.unit || '';
+        var amt = Number(b.price || 0) * Number(b.qty || 0), idx = i + 1;
         total += amt;
-        if (b.source === '學輔支應') { sub += amt; subIdx.push(idx); } else { self += amt; selfIdx.push(idx); }
         var r = proto.cloneNode(true), cs = kids(r, 'w:tc');
         setCell(cs[0], String(idx)); setCell(cs[1], b.item); setCell(cs[2], money(b.price));
-        setCell(cs[3], (b.qty || '') + unit); setCell(cs[4], money(amt));
+        setCell(cs[3], BS.qty(b)); setCell(cs[4], money(amt));
         var ps = kids(cs[5], 'w:p');
         ps.slice(2).forEach(function (p) { cs[5].removeChild(p); });
-        setParaText(ps[0], '【' + b.source + '】', INK);
-        setParaText(ps[1], (b.note || b.item) + money(b.price) + '元*' + (b.qty || 0) + unit + '=' + money(amt) + '元', INK);
+        setParaText(ps[0], '【' + BS.label(b) + '】', INK);
+        setParaText(ps[1], (b.note || b.item) + money(b.price) + '元*' + BS.qty(b, true) + '=' + money(amt) + '元', INK);
         t.insertBefore(r, totalRow);
       });
       function span(a) { if (!a.length) return ''; var c = a[a.length - 1] - a[0] === a.length - 1; return '(項次' + (c && a.length > 1 ? a[0] + '-' + a[a.length - 1] : a.join('、')) + ') '; }
       setCell(kids(totalRow, 'w:tc')[1], money(total) + '元');
       var sps = kids(kids(srcRow, 'w:tc')[1], 'w:p');
-      setParaText(sps[0], '學輔支應：' + span(subIdx) + money(sub) + '元', INK);
-      setParaText(sps[1], '社團自籌：' + span(selfIdx) + money(self) + '元', INK);
+      BS.sums(items, function (b) { return Number(b.price || 0) * Number(b.qty || 0); }).forEach(function (g, i) {
+        // 範本只有學輔、自籌兩行，自訂來源照第二行的格式往下加
+        if (!sps[i]) { sps[i] = sps[1].cloneNode(true); sps[i - 1].parentNode.insertBefore(sps[i], sps[i - 1].nextSibling); }
+        setParaText(sps[i], g.name + '：' + span(g.idx) + money(g.total) + '元', INK);
+      });
     })();
 
     // ---------- 注意事項：勾選 ----------

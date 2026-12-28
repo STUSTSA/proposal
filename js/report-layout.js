@@ -97,14 +97,27 @@
     return { sm: sm, sf: sf, pm: pm, pf: pf, staff: sm + sf, part: pm + pf, all: sm + sf + pm + pf };
   }
   function budgetSum(rows) {
-    var o = { budget: 0, actual: 0, sub: 0, self: 0 };
-    (rows || []).forEach(function (r) {
-      if (!(r.item || r.budget || r.actual)) return;
+    var o = { budget: 0, actual: 0 };
+    rows = (rows || []).filter(function (r) { return r.item || r.budget || r.actual; });
+    rows.forEach(function (r) {
       o.budget += num(r.budget); o.actual += num(r.actual);
-      if (r.source === '社團自籌') o.self += num(r.actual); else o.sub += num(r.actual);
     });
+    // 補助只算學輔支應；自訂來源另外列在 others
+    var g = window.BudgetSource.sums(rows, function (r) { return num(r.actual); });
+    o.sub = g[0].total; o.self = g[1].total; o.others = g.slice(2);
     o.diff = o.actual - o.budget;
     return o;
+  }
+  // 結算表說明欄用的來源全名
+  function sourceName(r) {
+    var B = window.BudgetSource, n = B.label(r);
+    return n === B.SELF ? '社團（系學會）自籌' : n === B.SUB ? '學輔經費補助款支應' : n;
+  }
+  // 結算表下方的來源小計，兩個一列
+  function sourcePairs(bs) {
+    var a = [['課外組補助', bs.sub], ['社團（系學會）自籌', bs.self]].concat(bs.others.map(function (g) { return [g.name, g.total]; })), out = [];
+    for (var i = 0; i < a.length; i += 2) out.push(a.slice(i, i + 2));
+    return out;
   }
   function textLen(s) { return String(s || '').replace(/\s/g, '').length; }
 
@@ -330,12 +343,14 @@
       blocks.push({ thead: thead, cols: cols, cls: 'bud' });
       rows.forEach(function (r, i) {
         var lines = String(r.note || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
-        var note = '<div class="src">' + (r.source === '社團自籌' ? '社團（系學會）自籌' : '學輔經費補助款支應') + '</div>' + (lines.length ? '<ul>' + lines.map(function (s) { return '<li>' + esc(s.replace(/^\(\d+\)\s*/, '')) + '</li>'; }).join('') + '</ul>' : '');
+        var note = '<div class="src">' + esc(sourceName(r)) + '</div>' + (lines.length ? '<ul>' + lines.map(function (s) { return '<li>' + esc(s.replace(/^\(\d+\)\s*/, '')) + '</li>'; }).join('') + '</ul>' : '');
         blocks.push({ row: '<tr><td class="c">' + (i + 1) + '</td><td class="c">' + or(r.item, '○○') + '</td><td class="r">' + money(r.budget) + '</td><td class="r">' + money(r.actual) + '</td><td class="r">' + signed(num(r.actual) - num(r.budget)) + '</td><td>' + note + '</td></tr>' });
       });
       blocks.push({ row: '<tr class="tot"><td colspan="2" class="c">合計</td><td class="r">' + money(bs.budget) + '</td><td class="r">' + money(bs.actual) + '</td><td class="r">' + signed(bs.diff) + '</td><td></td></tr>' });
       blocks.push({ endTable: true });
-      var src = block('<colgroup><col style="width:22%"><col style="width:28%"><col style="width:22%"><col style="width:28%"></colgroup><tr><th>課外組補助</th><td class="r">' + money(bs.sub) + ' 元</td><th>社團（系學會）自籌</th><td class="r">' + money(bs.self) + ' 元</td></tr>', 'table');
+      var src = block('<colgroup><col style="width:22%"><col style="width:28%"><col style="width:22%"><col style="width:28%"></colgroup>' + sourcePairs(bs).map(function (p) {
+        return '<tr>' + p.map(function (c) { return '<th>' + esc(c[0]) + '</th><td class="r"' + (p.length === 1 ? ' colspan="3"' : '') + '>' + money(c[1]) + ' 元</td>'; }).join('') + '</tr>';
+      }).join(''), 'table');
       src.el.style.marginTop = '14px';
       blocks.push(src);
       section('budget', '經費結算表', '', blocks);
@@ -347,7 +362,7 @@
   root.ReportLayout = {
     W: W, H: H, build: build,
     cropBox: cropBox, cropStyle: cropStyle, cropToDataUrl: cropToDataUrl,
-    rocDate: rocDate, timeZh: timeZh, people: people, budgetSum: budgetSum, textLen: textLen, money: money, signed: signed, num: num,
+    rocDate: rocDate, timeZh: timeZh, people: people, budgetSum: budgetSum, sourceName: sourceName, sourcePairs: sourcePairs, textLen: textLen, money: money, signed: signed, num: num,
     SECTIONS: [['cover', '封面'], ['report', '成果報告表'], ['photos', '活動剪影'], ['signin', '簽到表'], ['feedback', '心得分享'], ['budget', '經費結算']]
   };
 })(window);

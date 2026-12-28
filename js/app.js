@@ -293,7 +293,7 @@ class Component extends DCLogic {
       var times = (d.times || []).map(function (r) { return { date: str(r.date), start: str(r.start), end: str(r.end) }; });
       while (times.length < 2) times.push({ date: '', start: '', end: '' });
       var flow = (d.flow || []).map(function (r) { return { date: str(r.date), time: str(r.time), content: str(r.content), place: str(r.place), note: str(r.note) }; });
-      var budget = (d.budget || []).map(function (r) { return { item: str(r.item), price: str(r.price), qty: str(r.qty), unit: str(r.unit), source: r.source === '學輔支應' ? '學輔支應' : '社團自籌', note: str(r.note) }; });
+      var budget = (d.budget || []).map(function (r) { var src = str(r.source).trim() || '社團自籌'; return { item: str(r.item), price: str(r.price), qty: str(r.qty), unit: str(r.unit), source: src, custom: window.BudgetSource.isCustom({ source: src }), note: str(r.note) }; });
       var checks = []; for (var i = 0; i < 8; i++) checks.push((d.checks || [])[i] || null);
       var di = d.images || {}, okImg = function (x) { return x && typeof x.src === 'string' && /^data:image\/(png|jpeg);base64,/.test(x.src) ? { src: x.src, w: Number(x.w) || 1, h: Number(x.h) || 1, name: str(x.name) } : null; };
       var imgs = { cover: okImg(di.cover), leaderSign: okImg(di.leaderSign), advisorSign: okImg(di.advisorSign) };
@@ -319,6 +319,11 @@ class Component extends DCLogic {
     var o = {}; o[list] = rows; this.setState(o);
   }
 
+  pickSource(i, sel) {
+    this.setState({ budget: this.state.budget.map(function (r, j) { return j === i ? Object.assign({}, r, window.BudgetSource.pick(sel.value)) : r; }) });
+    // 選「自訂」後直接把游標放進旁邊的輸入框
+    setTimeout(function () { var box = sel.parentNode && sel.parentNode.querySelector('input'); if (box) box.focus(); }, 0);
+  }
   addRow(list, row) { var o = {}; o[list] = this.state[list].concat([row]); this.setState(o); }
 
   removeRow(list, i) {
@@ -474,16 +479,19 @@ class Component extends DCLogic {
     });
     var doneCount = steps.filter(function (x) { return x.done; }).length;
 
+    var BS = window.BudgetSource;
     var budgetRows = this.rows('budget', ['item', 'price', 'qty', 'unit', 'source', 'note']).map(function (r) {
       var amt = Number(r.price || 0) * Number(r.qty || 0);
-      return Object.assign(r, { amount: amt, amountStr: self.money(amt) });
+      var custom = BS.isCustom(r), i = r.idx - 1;
+      return Object.assign(r, { amount: amt, amountStr: self.money(amt), isCustom: custom, srcSel: custom ? BS.PICK : r.source,
+        onSrc: function (e) { self.pickSource(i, e.target); } });
     });
-    var total = 0, subsidy = 0, selfFund = 0, subIdx = [], selfIdx = [], needQuote = false;
+    var total = 0, needQuote = false;
     budgetRows.forEach(function (r) {
       total += r.amount;
       if (r.amount >= 10000) needQuote = true;
-      if (r.source === '學輔支應') { subsidy += r.amount; subIdx.push(r.idx); } else { selfFund += r.amount; selfIdx.push(r.idx); }
     });
+    var srcSums = BS.sums(budgetRows, function (r) { return r.item || r.price ? r.amount : null; });
 
     var checkDefs = [
       ['是否已在社團課程管理系統建立活動？', '', ['是', '否']],
@@ -557,9 +565,8 @@ class Component extends DCLogic {
     var flowPv = s.flow.slice();
     while (flowPv.length < 8) flowPv.push({ date: '', time: '', content: '', place: '', note: '' });
     var budgetPv = budgetRows.map(function (r) {
-      var unit = r.unit || '';
-      var formula = (r.note ? r.note : r.item) + (r.price ? self.money(r.price) + '元*' + (r.qty || 0) + unit + '=' + r.amountStr + '元' : '');
-      return { idx: r.idx, item: r.item, priceStr: r.price ? self.money(r.price) : '', qtyStr: (r.qty || '') + unit, amountStr: r.amount ? r.amountStr : '', source: r.source, formula: formula };
+      var formula = (r.note ? r.note : r.item) + (r.price ? self.money(r.price) + '元*' + BS.qty(r, true) + '=' + r.amountStr + '元' : '');
+      return { idx: r.idx, item: r.item, priceStr: r.price ? self.money(r.price) : '', qtyStr: BS.qty(r), amountStr: r.amount ? r.amountStr : '', source: BS.label(r), formula: formula };
     });
     var span = function (arr) {
       if (!arr.length) return '';
@@ -624,8 +631,8 @@ class Component extends DCLogic {
       staffRows: this.rows('staff', ['title', 'name', 'sid', 'job', 'note']),
       flowRows: this.rows('flow', ['date', 'time', 'content', 'place', 'note']),
       budgetRows: budgetRows,
-      totalStr: this.money(total), subsidyStr: this.money(subsidy), selfStr: this.money(selfFund),
-      subsidyIdx: this.idxRange(subIdx), selfIdx: this.idxRange(selfIdx), needQuote: needQuote,
+      totalStr: this.money(total),
+      srcStats: srcSums.map(function (g) { return { label: g.name + ' ' + self.idxRange(g.idx), totalStr: self.money(g.total) }; }), needQuote: needQuote,
       checks: checks, checkedCount: checkedCount,
       missing: missing, missingCount: missing.length, hasMissing: missing.length > 0, noMissing: missing.length === 0,
       fileName: fileName,
@@ -635,7 +642,7 @@ class Component extends DCLogic {
       isP1: curPage === 0, isP2: curPage === 1, isP3: curPage === 2, isP4: curPage === 3,
       hasPageNo: curPage > 0, pageNo: curPage,
       staffPv: staffPv, flowPv: flowPv, budgetPv: budgetPv, checkPv: checkPv,
-      srcSub: span(subIdx) + this.money(subsidy) + '元', srcSelf: span(selfIdx) + this.money(selfFund) + '元',
+      srcPv: srcSums.map(function (g) { return { name: g.name, text: span(g.idx) + self.money(g.total) + '元' }; }),
       toggleZoom: function () { self.setState({ zoom: !self.state.zoom }); },
       toast: s.toast, hasToast: !!s.toast,
       addStaff: function () { self.addRow('staff', { title: '', name: '', sid: '', job: '', note: '' }); },
