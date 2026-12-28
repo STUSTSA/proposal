@@ -259,11 +259,13 @@
       body.push(T(c6, [{ head: true, cells: [th('項次'), th('項目'), th('預算金額\n（企劃書）'), th('結算金額\n（實際花費）'), th('餘絀(±)'), th('說明')] }].concat(brs.map(function (r, i) {
         var nl = String(r.note || '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
         return { cells: [{ va: 'top', c: cellP(String(i + 1), { jc: 'center' }) }, { va: 'top', c: cellP(r.item || '○○', { jc: 'center' }) }, num(L.money(r.budget)), num(L.money(r.actual)), num(L.signed(L.num(r.actual) - L.num(r.budget))),
-          { va: 'top', c: P(R(r.source === '社團自籌' ? '社團（系學會）自籌' : '學輔經費補助款支應', { sz: 18, color: MUTE })) + nl.map(function (s) { return P(R('• ' + s.replace(/^\(\d+\)\s*/, ''), { sz: 21 }), { ind: 'w:left="200" w:hanging="200"', line: 276 }); }).join('') }] };
+          { va: 'top', c: P(R(L.sourceName(r), { sz: 18, color: MUTE })) + nl.map(function (s) { return P(R('• ' + s.replace(/^\(\d+\)\s*/, ''), { sz: 21 }), { ind: 'w:left="200" w:hanging="200"', line: 276 }); }).join('') }] };
       })).concat([{ cells: [{ span: 2, shade: TH, c: cellP('合計', { b: true, jc: 'center' }) }, Object.assign(num(L.money(bs.budget), true), { shade: TH }), Object.assign(num(L.money(bs.actual), true), { shade: TH }), Object.assign(num(L.signed(bs.diff), true), { shade: TH }), { shade: TH }] }])));
       body.push(P('', { after: 200 }));
       var s4 = [0.22, 0.28, 0.22].map(function (r) { return Math.round(CW * r); }); s4.push(CW - s4[0] - s4[1] - s4[2]);
-      body.push(T(s4, [{ cells: [th('課外組補助'), num(L.money(bs.sub) + ' 元'), th('社團（系學會）自籌'), num(L.money(bs.self) + ' 元')] }]));
+      body.push(T(s4, L.sourcePairs(bs).map(function (p) {
+        return { cells: p.reduce(function (a, c) { return a.concat([th(c[0]), Object.assign(num(L.money(c[1]) + ' 元'), p.length === 1 ? { span: 3 } : {})]); }, []) };
+      })));
       prog('budget');
       return assemble(JSZip, body.join(''), media, f, data, prog);
     });

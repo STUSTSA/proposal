@@ -51,13 +51,17 @@
   function roll(el, dir) {
     el.animate({ transform: ['translateY(' + (dir * 40) + '%)', 'none'], opacity: [0, 1] }, { duration: rich() ? 480 : 260, easing: rich() ? SPRING : EASE });
   }
-  function countUp(el, to) {
+  // 滾動中的數字：記住動畫自己寫上去的字。重繪把正確數字寫回來時（文字對不上），舊動畫立刻停手，不會蓋掉正確金額
+  var rolling = new WeakMap();
+  function countUp(el, from, to) {
     var txt = el.firstChild;
     if (!txt || txt.nodeType !== 3) return;
-    var from = last.stats[el.dataset.k] || 0, t0 = performance.now(), dur = 600, fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    var me = { wrote: txt.nodeValue }, t0 = performance.now(), dur = 600, fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    rolling.set(el, me);
     (function tick(t) {
-      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      txt.nodeValue = fmt(from + (to - from) * e);
+      if (rolling.get(el) !== me || txt.nodeValue !== me.wrote) return;
+      var p = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+      me.wrote = txt.nodeValue = fmt(from + (to - from) * e);
       if (p < 1 && el.isConnected) requestAnimationFrame(tick);
     })(t0);
   }
@@ -97,14 +101,10 @@
     }
     // 經費統計數字滾動（豐富）
     document.querySelectorAll('.stat .v').forEach(function (v, i) {
-      v.dataset.k = i;
-      var t = v.firstChild && v.firstChild.nodeType === 3 ? v.firstChild.nodeValue : '';
+      var t = v.firstChild && v.firstChild.nodeType === 3 ? v.firstChild.nodeValue : '', r = rolling.get(v);
+      if (r && r.wrote === t) return; // 這是動畫自己寫的中途數字，不是新的金額
       var num = parseInt(String(t).replace(/[^\d-]/g, ''), 10) || 0;
-      if (rich() && last.stats[i] !== undefined && last.stats[i] !== num && !v.dataset.rolling) {
-        v.dataset.rolling = '1';
-        countUp(v, num);
-        setTimeout(function () { delete v.dataset.rolling; }, 650);
-      }
+      if (rich() && last.stats[i] !== undefined && last.stats[i] !== num) countUp(v, last.stats[i], num);
       last.stats[i] = num;
     });
     // 匯出完成：灑彩帶（豐富）

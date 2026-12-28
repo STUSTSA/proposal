@@ -149,6 +149,11 @@ class Report extends DCLogic {
   setF(k, v) { var f = Object.assign({}, this.state.f); f[k] = v; this.set({ f: f }); }
   setFmt(k, v) { var f = Object.assign({}, this.state.f); f.format = Object.assign({}, f.format); f.format[k] = v; this.set({ f: f }); }
   setRow(list, i, k, v) { var rows = this.state[list].slice(); rows[i] = Object.assign({}, rows[i]); rows[i][k] = v; var o = {}; o[list] = rows; this.set(o); }
+  pickSource(i, sel) {
+    this.set({ budget: this.state.budget.map(function (r, j) { return j === i ? Object.assign({}, r, window.BudgetSource.pick(sel.value)) : r; }) });
+    // 選「自訂」後直接把游標放進旁邊的輸入框
+    setTimeout(function () { var box = sel.parentNode && sel.parentNode.querySelector('input'); if (box) box.focus(); }, 0);
+  }
   addRow(list, row) { var o = {}; o[list] = this.state[list].concat([row]); this.set(o); }
   removeRow(list, i) { var rows = this.state[list].slice(); rows.splice(i, 1); var o = {}; o[list] = rows; this.set(o); }
   moveRow(list, i, d) {
@@ -362,11 +367,11 @@ class Report extends DCLogic {
     (p.budget || []).forEach(function (r) {
       var amt = (Number(r.price) || 0) * (Number(r.qty) || 0);
       if (!r.item && !amt) return;
-      var src = r.source === '社團自籌' ? '社團自籌' : '學輔支應', key = (r.item || '') + '|' + src;
+      var src = window.BudgetSource.label(r), key = (r.item || '') + '|' + src;
       var g = by[key];
       if (!g) { g = by[key] = { item: r.item || '', budget: 0, actual: '', source: src, lines: [] }; groups.push(g); }
       g.budget += amt;
-      var line = (r.note || r.item || '') + (r.price ? ' ' + Number(r.price).toLocaleString('en-US') + '元×' + (r.qty || 0) + (r.unit || '') + '＝' + amt.toLocaleString('en-US') + '元' : '');
+      var line = (r.note || r.item || '') + (r.price ? ' ' + Number(r.price).toLocaleString('en-US') + '元×' + window.BudgetSource.qty(r, true) + '＝' + amt.toLocaleString('en-US') + '元' : '');
       if (line.trim()) g.lines.push(line.trim());
     });
     var budget = groups.map(function (g) { return { item: g.item, budget: String(g.budget), actual: '', source: g.source, note: g.lines.join('\n') }; });
@@ -548,7 +553,7 @@ class Report extends DCLogic {
     var noSign = s.signin.filter(function (r) { return r.name && !r.sign; }).length;
     if (noSign) out.push('簽到表有 ' + noSign + ' 位還沒簽名');
     if (s.photos.length && s.photos.length < 6) out.push('活動照片只有 ' + s.photos.length + ' 張，一頁排 6 張');
-    if (bs.budget && !bs.sub && !bs.self) out.push('經費實際花費還是 0');
+    if (bs.budget && !bs.actual) out.push('經費實際花費還是 0');
     return out;
   }
 
@@ -588,7 +593,8 @@ class Report extends DCLogic {
     var fbRows = this.rows('feedback', ['role', 'text']).map(function (r) { var n = RL.textLen(r.text); return Object.assign(r, { len: n, lenCls: n >= 150 ? 'ok' : n ? 'low' : '' }); });
     var budRows = this.rows('budget', ['item', 'budget', 'actual', 'source', 'note']).map(function (r) {
       var d = r.actual === '' ? '' : RL.signed(RL.num(r.actual) - RL.num(r.budget));
-      return Object.assign(r, { diff: d, diffCls: r.actual !== '' && RL.num(r.actual) > RL.num(r.budget) ? 'over' : '' });
+      var BS = window.BudgetSource, custom = BS.isCustom(r), i = r.i;
+      return Object.assign(r, { isCustom: custom, srcSel: custom ? BS.PICK : r.source, onSrc: function (e) { self.pickSource(i, e.target); }, diff: d, diffCls: r.actual !== '' && RL.num(r.actual) > RL.num(r.budget) ? 'over' : '' });
     });
     var outLen = RL.textLen(f.outcome), rvLen = this.reviewLen();
     var issues = this.issues(), warns = this.warnings();
@@ -644,7 +650,7 @@ class Report extends DCLogic {
       // 5
       fbRows: fbRows, fbLen: this.fbLen(), addFb: function () { self.addRow('feedback', { role: '參與同學', text: '' }); },
       // 6
-      budRows: budRows, bs: { budget: RL.money(bs.budget), actual: RL.money(bs.actual), diff: RL.signed(bs.diff), sub: RL.money(bs.sub), self: RL.money(bs.self) },
+      budRows: budRows, bs: { budget: RL.money(bs.budget), actual: RL.money(bs.actual), diff: RL.signed(bs.diff), sub: RL.money(bs.sub), self: RL.money(bs.self), others: bs.others.map(function (g) { return '・' + g.name + ' ' + RL.money(g.total) + ' 元'; }).join('') },
       addBud: function () { self.addRow('budget', { item: '', budget: '', actual: '', source: '學輔支應', note: '' }); },
       copyBudget: function () { self.set({ budget: s.budget.map(function (r) { return Object.assign({}, r, { actual: r.actual === '' ? r.budget : r.actual }); }) }); self.say('沒填的實際金額已照預算帶入，有差異的再改'); },
       // 7
