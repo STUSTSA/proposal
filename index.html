@@ -317,10 +317,10 @@
         <div class="step-body" id="body-6">
           <div class="panel-head"><h2>{{stepTitle}}<span class="en">{{stepEn}}</span></h2></div>
           <p class="sub" style="margin: 0">{{stepHint}}</p>
-          <div class="tbl"><div class="tbl-in" style="min-width: 880px">
-            <div class="tr th" style="grid-template-columns: 40px 36px 130px 100px 80px 76px 100px 120px minmax(0, 1fr)"><span></span><span>項次</span><span>項目</span><span>單價</span><span>數量</span><span>單位</span><span>金額</span><span>經費來源</span><span>說明</span></div>
+          <div class="tbl"><div class="tbl-in" style="min-width: 910px">
+            <div class="tr th" style="grid-template-columns: 40px 36px 130px 100px 80px 96px 100px 130px minmax(0, 1fr)"><span></span><span>項次</span><span>項目</span><span>單價</span><span>數量</span><span>單位</span><span>金額</span><span>經費來源</span><span>說明</span></div>
             <sc-for list="{{budgetRows}}" as="r" hint-placeholder-count="5">
-              <div class="tr" style="grid-template-columns: 40px 36px 130px 100px 80px 76px 100px 120px minmax(0, 1fr)">
+              <div class="tr" style="grid-template-columns: 40px 36px 130px 100px 80px 96px 100px 130px minmax(0, 1fr)">
                 <button type="button" class="x" onClick="{{r.remove}}" aria-label="刪除這一列"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
                 <span class="idx">{{r.idx}}</span>
                 <input type="text" aria-label="項目" value="{{r.item}}" onChange="{{r.on.item}}">
@@ -328,7 +328,7 @@
                 <input type="number" min="0" aria-label="數量" value="{{r.qty}}" onChange="{{r.on.qty}}">
                 <input type="text" aria-label="單位" value="{{r.unit}}" onChange="{{r.on.unit}}">
                 <span class="amt">{{r.amountStr}}</span>
-                <select aria-label="經費來源" value="{{r.source}}" onChange="{{r.on.source}}"><option value="學輔支應">學輔支應</option><option value="社團自籌">社團自籌</option></select>
+                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><select aria-label="經費來源" value="{{r.srcSel}}" onChange="{{r.onSrc}}"><option value="學輔支應">學輔支應</option><option value="社團自籌">社團自籌</option><option value="__custom">自訂</option></select><sc-if value="{{r.isCustom}}" hint-placeholder-val="{{false}}"><input type="text" aria-label="自訂經費來源" placeholder="輸入來源" maxlength="20" value="{{r.source}}" onChange="{{r.on.source}}"></sc-if></div>
                 <input type="text" aria-label="說明" value="{{r.note}}" onChange="{{r.on.note}}">
               </div>
             </sc-for>
@@ -336,8 +336,7 @@
           <button type="button" class="btn ghost add-row" onClick="{{addBudget}}"><svg class="ai ai-plus" aria-hidden="true" width="18" height="18" style="width:18px;height:18px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="ai-m"><path d="M12 5v14"/><path d="M5 12h14"/></g></svg>新增經費項目</button>
           <div class="stats">
             <div class="stat"><div class="k">經費總計 TOTAL</div><div class="v">{{totalStr}}<small>元</small></div></div>
-            <div class="stat"><div class="k">學輔支應 {{subsidyIdx}}</div><div class="v">{{subsidyStr}}<small>元</small></div></div>
-            <div class="stat"><div class="k">社團自籌 {{selfIdx}}</div><div class="v">{{selfStr}}<small>元</small></div></div>
+            <sc-for list="{{srcStats}}" as="g" hint-placeholder-count="2"><div class="stat"><div class="k">{{g.label}}</div><div class="v">{{g.totalStr}}<small>元</small></div></div></sc-for>
           </div>
           <sc-if value="{{needQuote}}" hint-placeholder-val="{{false}}">
             <div class="warn" role="note"><span class="live-dot" aria-hidden="true"></span>有單項超過 1 萬元，記得附上估價單（第 7 步會提醒）。</div>
@@ -606,7 +605,7 @@
                     <div style="padding: 0.35em; text-align: center">經費總計</div><div style="padding: 0.35em; border-left: 1px solid #000000; text-align: center">{{totalStr}}元</div>
                   </div>
                   <div style="display: grid; grid-template-columns: 21% minmax(0, 1fr); border-top: 1px solid #000000">
-                    <div style="padding: 0.35em; text-align: center; display: flex; align-items: center; justify-content: center">經費來源</div><div style="padding: 0.35em; border-left: 1px solid #000000">學輔支應：{{srcSub}}<br>社團自籌：{{srcSelf}}</div>
+                    <div style="padding: 0.35em; text-align: center; display: flex; align-items: center; justify-content: center">經費來源</div><div style="padding: 0.35em; border-left: 1px solid #000000"><sc-for list="{{srcPv}}" as="g" hint-placeholder-count="2"><div>{{g.name}}：{{g.text}}</div></sc-for></div>
                   </div>
                 </div>
               </div>

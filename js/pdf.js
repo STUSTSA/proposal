@@ -186,17 +186,17 @@
     head.appendChild(row('1fr', [v(f.name, '○○活動') + '&nbsp;&nbsp;經費預算表'], { top: true, bold: true, size: 13 * PX }));
     head.appendChild(row(bCols, ['項<br>次', '項目', '單價', '數量', '金額', '備註'], { bold: true }));
     c.push({ kind: 'thead', el: head });
-    var total = 0, sub1 = 0, sub2 = 0, i1 = [], i2 = [];
-    (data.budget || []).filter(function (b) { return b.item || b.price; }).forEach(function (b, i) {
-      var amt = Number(b.price || 0) * Number(b.qty || 0), idx = i + 1, unit = b.unit || '';
+    var total = 0, BS = window.BudgetSource;
+    var items = (data.budget || []).filter(function (b) { return b.item || b.price; });
+    items.forEach(function (b, i) {
+      var amt = Number(b.price || 0) * Number(b.qty || 0), idx = i + 1;
       total += amt;
-      if (b.source === '學輔支應') { sub1 += amt; i1.push(idx); } else { sub2 += amt; i2.push(idx); }
-      var note = '<div style="text-align:left;width:100%">【' + esc(b.source) + '】<br>' + esc((b.note || b.item) + money(b.price) + '元*' + (b.qty || 0) + unit + '=' + money(amt) + '元') + '</div>';
-      c.push({ kind: 'row', el: row(bCols, [idx, esc(b.item), money(b.price), esc((b.qty || '') + unit), money(amt), note], { align: [0, 0, 'flex-end', 0, 'flex-end', 'flex-start'], minH: 40 }) });
+      var note = '<div style="text-align:left;width:100%">【' + esc(BS.label(b)) + '】<br>' + esc((b.note || b.item) + money(b.price) + '元*' + BS.qty(b, true) + '=' + money(amt) + '元') + '</div>';
+      c.push({ kind: 'row', el: row(bCols, [idx, esc(b.item), money(b.price), esc(BS.qty(b)), money(amt), note], { align: [0, 0, 'flex-end', 0, 'flex-end', 'flex-start'], minH: 40 }) });
     });
     function span(a) { if (!a.length) return ''; var cc = a[a.length - 1] - a[0] === a.length - 1; return '(項次' + (cc && a.length > 1 ? a[0] + '-' + a[a.length - 1] : a.join('、')) + ') '; }
     c.push({ kind: 'row', el: row('21% minmax(0,1fr)', ['經費總計', money(total) + '元']) });
-    c.push({ kind: 'row', el: row('21% minmax(0,1fr)', ['經費來源', '<div style="text-align:left;width:100%">學輔支應：' + span(i1) + money(sub1) + '元<br>社團自籌：' + span(i2) + money(sub2) + '元</div>']) });
+    c.push({ kind: 'row', el: row('21% minmax(0,1fr)', ['經費來源', '<div style="text-align:left;width:100%">' + BS.sums(items, function (b) { return Number(b.price || 0) * Number(b.qty || 0); }).map(function (g) { return esc(g.name) + '：' + span(g.idx) + money(g.total) + '元'; }).join('<br>') + '</div>']) });
     c.push({ kind: 'endtable', el: null });
     c.push(gap(18));
     c.push(caption('【注意事項】'));
